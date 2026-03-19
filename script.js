@@ -1,4 +1,6 @@
 document.addEventListener("DOMContentLoaded", () => {
+  initTheme();
+  initSearch();
   setActiveNav();
   initCopyButtons();
   initMobileMenu();
@@ -6,6 +8,143 @@ document.addEventListener("DOMContentLoaded", () => {
   buildToc();
   loadNodesTable();
 });
+
+/* ── Dark mode ───────────────────────────────────────── */
+function initTheme() {
+  const saved = localStorage.getItem("solar-theme");
+  if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
+    document.documentElement.classList.add("dark");
+  }
+  updateThemeIcons();
+
+  document.querySelectorAll(".theme-toggle").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const isDark = document.documentElement.classList.toggle("dark");
+      localStorage.setItem("solar-theme", isDark ? "dark" : "light");
+      updateThemeIcons();
+    });
+  });
+}
+
+function updateThemeIcons() {
+  const isDark = document.documentElement.classList.contains("dark");
+  document.querySelectorAll(".theme-toggle").forEach((btn) => {
+    btn.querySelector(".material-symbols-outlined").textContent = isDark ? "light_mode" : "dark_mode";
+    btn.setAttribute("aria-label", isDark ? "Switch to light mode" : "Switch to dark mode");
+  });
+}
+
+/* ── Client-side search ──────────────────────────────── */
+const SEARCH_INDEX = [
+  { title: "Introduction", section: "Getting Started", keywords: "introduction overview cluster head node ssh workflow etiquette", href: "introduction.html" },
+  { title: "Request Account", section: "Getting Started", keywords: "account access checklist sfu slack lab admin login ssh credentials", href: "account-access.html" },
+  { title: "Slurm Guide", section: "Running Jobs", keywords: "slurm salloc sbatch srun squeue sinfo scancel interactive batch job gpu partition priority multi-gpu ddp distributed", href: "slurm.html" },
+  { title: "Nodes", section: "Running Jobs", keywords: "nodes venus gpu a100 a40 l40s a5000 a6000 2080ti rtx hardware inventory", href: "nodes.html" },
+  { title: "Monitoring", section: "Running Jobs", keywords: "monitoring grafana gpu utilization dashboard nvidia-smi", href: "monitoring.html" },
+  { title: "Storage & Software", section: "Environment", keywords: "storage home project localscratch datasets quota rsync scp transfer conda miniconda environment python pytorch", href: "storage-software.html" },
+  { title: "CUDA & GPU Drivers", section: "Environment", keywords: "cuda nvidia driver gpu architecture compute capability mixed precision bf16 fp16 pytorch tensorflow", href: "cuda.html" },
+  { title: "Jupyter Notebooks", section: "Guides", keywords: "jupyter notebook lab ssh tunnel port forward gpu browser", href: "jupyter.html" },
+  { title: "VSCode Remote SSH", section: "Guides", keywords: "vscode visual studio code remote ssh config proxyjump extension", href: "vscode.html" },
+  { title: "tmux & Screen", section: "Guides", keywords: "tmux screen terminal multiplexer session detach attach pane window", href: "tmux.html" },
+  { title: "Quick Reference", section: "Guides", keywords: "cheatsheet cheat sheet quick reference commands template sbatch salloc gpu storage", href: "cheatsheet.html" },
+  { title: "FAQ & Troubleshooting", section: "Help", keywords: "faq frequently asked questions troubleshooting out of memory oom error cancelled job preemption help", href: "faq.html" },
+];
+
+function initSearch() {
+  const overlay = document.querySelector(".search-overlay");
+  const toggles = document.querySelectorAll(".search-toggle");
+  if (!overlay) return;
+
+  const input = overlay.querySelector(".search-input");
+  const results = overlay.querySelector(".search-results");
+
+  const isInPages = window.location.pathname.includes("/pages/");
+  const prefix = isInPages ? "./" : "./pages/";
+
+  const open = () => {
+    overlay.classList.add("open");
+    input.value = "";
+    results.innerHTML = "";
+    results.classList.remove("no-match");
+    setTimeout(() => input.focus(), 50);
+  };
+
+  const close = () => {
+    overlay.classList.remove("open");
+  };
+
+  toggles.forEach((btn) => btn.addEventListener("click", open));
+  overlay.addEventListener("click", (e) => { if (e.target === overlay) close(); });
+  overlay.querySelector(".search-esc")?.addEventListener("click", close);
+
+  document.addEventListener("keydown", (e) => {
+    if ((e.key === "/" || (e.key === "k" && (e.metaKey || e.ctrlKey))) && !overlay.classList.contains("open")) {
+      e.preventDefault();
+      open();
+    }
+    if (e.key === "Escape" && overlay.classList.contains("open")) close();
+  });
+
+  let activeIdx = -1;
+
+  input.addEventListener("input", () => {
+    const q = input.value.trim().toLowerCase();
+    if (!q) {
+      results.innerHTML = "";
+      results.classList.remove("no-match");
+      activeIdx = -1;
+      return;
+    }
+
+    const tokens = q.split(/\s+/);
+    const matches = SEARCH_INDEX.filter((item) => {
+      const haystack = (item.title + " " + item.keywords + " " + item.section).toLowerCase();
+      return tokens.every((t) => haystack.includes(t));
+    });
+
+    if (matches.length === 0) {
+      results.innerHTML = "";
+      results.classList.add("no-match");
+      activeIdx = -1;
+      return;
+    }
+
+    results.classList.remove("no-match");
+    results.innerHTML = matches
+      .map((m, i) => {
+        let title = m.title;
+        tokens.forEach((t) => {
+          const re = new RegExp(`(${t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")})`, "gi");
+          title = title.replace(re, "<mark>$1</mark>");
+        });
+        return `<a class="search-result${i === 0 ? " active" : ""}" href="${prefix}${m.href}">
+          <div class="search-result-title">${title}</div>
+          <div class="search-result-section">${m.section}</div>
+        </a>`;
+      })
+      .join("");
+    activeIdx = 0;
+  });
+
+  input.addEventListener("keydown", (e) => {
+    const items = results.querySelectorAll(".search-result");
+    if (!items.length) return;
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      activeIdx = Math.min(activeIdx + 1, items.length - 1);
+      items.forEach((el, i) => el.classList.toggle("active", i === activeIdx));
+    } else if (e.key === "ArrowUp") {
+      e.preventDefault();
+      activeIdx = Math.max(activeIdx - 1, 0);
+      items.forEach((el, i) => el.classList.toggle("active", i === activeIdx));
+    } else if (e.key === "Enter") {
+      e.preventDefault();
+      const active = items[activeIdx];
+      if (active) window.location.href = active.href;
+    }
+  });
+}
 
 /* ── Active nav highlighting ─────────────────────────── */
 const NAV_GROUPS = {
@@ -18,12 +157,16 @@ function setActiveNav() {
   const page = document.body.dataset.page;
   if (!page) return;
 
-  document.querySelectorAll("[data-nav]").forEach((link) => {
+  document.querySelectorAll(".header-nav [data-nav]").forEach((link) => {
     const nav = link.dataset.nav;
     const group = NAV_GROUPS[nav];
     if (nav === page || (group && group.includes(page))) {
       link.classList.add("active");
     }
+  });
+
+  document.querySelectorAll(".sidebar-links [data-nav]").forEach((link) => {
+    if (link.dataset.nav === page) link.classList.add("active");
   });
 }
 

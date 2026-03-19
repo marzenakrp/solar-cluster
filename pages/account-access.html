@@ -23,6 +23,12 @@
         </ul>
       </nav>
       <div class="header-right">
+        <button class="search-toggle" aria-label="Search">
+          <span class="material-symbols-outlined">search</span> <kbd>/</kbd>
+        </button>
+        <button class="theme-toggle" aria-label="Toggle dark mode">
+          <span class="material-symbols-outlined">dark_mode</span>
+        </button>
         <a class="header-link" href="./monitoring.html">
           <span class="material-symbols-outlined" style="font-size:16px">monitoring</span> Grafana
         </a>
@@ -184,6 +190,16 @@
           </footer>
         </div>
       </main>
+    </div>
+    <div class="search-overlay">
+      <div class="search-box">
+        <div class="search-input-row">
+          <span class="material-symbols-outlined">search</span>
+          <input class="search-input" type="text" placeholder="Search documentation..." autocomplete="off" />
+          <kbd class="search-esc" style="cursor:pointer">Esc</kbd>
+        </div>
+        <div class="search-results"></div>
+      </div>
     </div>
     <script src="../script.js"></script>
   </body>
