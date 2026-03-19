@@ -5,6 +5,7 @@ document.addEventListener("DOMContentLoaded", () => {
   initCopyButtons();
   initMobileMenu();
   initFaqAccordions();
+  initLabCards();
   buildToc();
   loadNodesTable();
 });
@@ -41,13 +42,13 @@ const SEARCH_INDEX = [
   { title: "Slurm Guide", section: "Running Jobs", keywords: "slurm salloc sbatch srun squeue sinfo scancel interactive batch job gpu partition priority multi-gpu ddp distributed", href: "slurm.html" },
   { title: "Nodes", section: "Running Jobs", keywords: "nodes venus gpu a100 a40 l40s a5000 a6000 2080ti rtx hardware inventory", href: "nodes.html" },
   { title: "Monitoring", section: "Running Jobs", keywords: "monitoring grafana gpu utilization dashboard nvidia-smi", href: "monitoring.html" },
-  { title: "Storage & Software", section: "Environment", keywords: "storage home project localscratch datasets quota rsync scp transfer conda miniconda environment python pytorch", href: "storage-software.html" },
+  { title: "Storage & Software", section: "Environment", keywords: "storage home project localscratch datasets quota rsync scp transfer conda miniconda environment python pytorch cedar fir drac globus nfs file transfer compute canada", href: "storage-software.html" },
   { title: "CUDA & GPU Drivers", section: "Environment", keywords: "cuda nvidia driver gpu architecture compute capability mixed precision bf16 fp16 pytorch tensorflow", href: "cuda.html" },
   { title: "Jupyter Notebooks", section: "Guides", keywords: "jupyter notebook lab ssh tunnel port forward gpu browser", href: "jupyter.html" },
   { title: "VSCode Remote SSH", section: "Guides", keywords: "vscode visual studio code remote ssh config proxyjump extension", href: "vscode.html" },
   { title: "tmux & Screen", section: "Guides", keywords: "tmux screen terminal multiplexer session detach attach pane window", href: "tmux.html" },
   { title: "Quick Reference", section: "Guides", keywords: "cheatsheet cheat sheet quick reference commands template sbatch salloc gpu storage", href: "cheatsheet.html" },
-  { title: "FAQ & Troubleshooting", section: "Help", keywords: "faq frequently asked questions troubleshooting out of memory oom error cancelled job preemption help", href: "faq.html" },
+  { title: "FAQ & Troubleshooting", section: "Help", keywords: "faq frequently asked questions troubleshooting out of memory oom error cancelled job preemption help rsync scp cedar fir globus transfer", href: "faq.html" },
 ];
 
 function initSearch() {
@@ -239,6 +240,17 @@ function initFaqAccordions() {
         item.classList.add("open");
         answer.style.maxHeight = inner.scrollHeight + "px";
       }
+    });
+  });
+}
+
+/* ── Lab flip cards ──────────────────────────────────── */
+function initLabCards() {
+  document.querySelectorAll(".lab-card").forEach((card) => {
+    const toggle = () => card.classList.toggle("flipped");
+    card.addEventListener("click", toggle);
+    card.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
     });
   });
 }

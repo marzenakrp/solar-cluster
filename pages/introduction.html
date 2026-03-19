@@ -174,7 +174,8 @@
               <li>Respect shared resources &mdash; avoid hoarding GPUs with low utilization.</li>
               <li>Use interactive sessions for debugging and short operations only; submit experiments with <code>sbatch</code>.</li>
               <li>Clean up local scratch space after experiments complete.</li>
-              <li>Use <code>rsync</code> for file transfers (lighter on the servers than <code>scp</code>).</li>
+              <li>Use <a href="./storage-software.html#transfer"><code>rsync</code></a> for file transfers (lighter on the servers than <code>scp</code>). See the <a href="./storage-software.html#transfer">File Transfers</a> section for details.</li>
+              <li>Use <a href="./tmux.html"><code>tmux</code></a> or <code>screen</code> to keep your sessions alive across disconnections.</li>
               <li>Ask for help in the <code>#solar-users</code> Slack channel.</li>
             </ul>
           </section>

@@ -164,6 +164,51 @@
 squeue -o "%u %a %N %b %t" # Active jobs</pre></div>
               </div></div>
             </div>
+
+            <div class="faq-item">
+              <button class="faq-question">
+                How do I transfer data between SOLAR and Cedar or FIR?
+                <span class="material-symbols-outlined">expand_more</span>
+              </button>
+              <div class="faq-answer"><div class="faq-answer-inner">
+                <p>
+                  <a href="https://docs.alliancecan.ca/wiki/Cedar" target="_blank" rel="noreferrer">Cedar</a> and
+                  <a href="https://docs.alliancecan.ca/wiki/FIR" target="_blank" rel="noreferrer">FIR</a> are
+                  national HPC clusters operated by the
+                  <a href="https://alliancecan.ca/" target="_blank" rel="noreferrer">Digital Research Alliance of Canada</a>
+                  (DRAC, formerly Compute Canada). Use <code>rsync</code> from the SOLAR head node:
+                </p>
+                <div class="code-block"><pre>rsync -azh --info=progress2 &lt;user&gt;@cedar.computecanada.ca:/scratch/&lt;user&gt;/data/ /project/&lt;lab&gt;/data/</pre></div>
+                <p>
+                  For very large transfers, use <a href="https://docs.alliancecan.ca/wiki/Globus" target="_blank" rel="noreferrer">Globus</a>,
+                  which handles retries and parallelism automatically. See the
+                  <a href="./storage-software.html#transfer">Storage &amp; Software</a> page for full details.
+                </p>
+              </div></div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-question">
+                What is rsync and why should I use it instead of scp?
+                <span class="material-symbols-outlined">expand_more</span>
+              </button>
+              <div class="faq-answer"><div class="faq-answer-inner">
+                <p>
+                  <code>rsync</code> is a file synchronization tool that only transfers the
+                  <em>differences</em> between source and destination. Unlike <code>scp</code> (secure copy),
+                  which always copies entire files, rsync is:
+                </p>
+                <ul>
+                  <li><strong>Faster</strong> for repeated transfers (skips unchanged files).</li>
+                  <li><strong>Resumable</strong> if interrupted (just re-run the same command).</li>
+                  <li><strong>Lighter</strong> on server load and network bandwidth.</li>
+                </ul>
+                <p>
+                  Common flags: <code>-a</code> (archive mode), <code>-z</code> (compress), <code>-h</code> (human-readable sizes).
+                  See the <a href="./storage-software.html#transfer">File Transfers guide</a> for examples and flag reference.
+                </p>
+              </div></div>
+            </div>
           </section>
 
           <section class="doc-section">

@@ -155,17 +155,25 @@
 
             <h3>NFS Group Access</h3>
             <p>
-              If <code>/project/&lt;lab_name&gt;</code> isn't accessible even though <code>groups</code> shows
-              correct membership, run <code>newgrp &lt;group&gt;</code> to work around the NFS 16-group limit.
+              The shared storage paths (<code>/project/</code>) are mounted via
+              <a href="https://en.wikipedia.org/wiki/Network_File_System" target="_blank" rel="noreferrer">NFS</a>
+              (Network File System), which makes them accessible from all nodes. NFS has a limit of 16 groups
+              per user. If <code>/project/&lt;lab_name&gt;</code> isn't accessible even though <code>groups</code>
+              shows correct membership, run <code>newgrp &lt;group&gt;</code> to refresh your active group for
+              the current session.
             </p>
           </section>
 
           <section class="doc-section">
             <h2 id="transfer">File Transfers</h2>
             <p>
-              Use <code>rsync</code> instead of <code>scp</code>. It's faster, resumable, and puts less load on
-              the servers.
+              <a href="https://linux.die.net/man/1/rsync" target="_blank" rel="noreferrer"><code>rsync</code></a>
+              is a command-line tool for efficiently transferring and synchronizing files between machines.
+              Unlike <code>scp</code> (secure copy), rsync only transfers the <em>differences</em> between
+              source and destination, making it faster for repeated transfers and resumable if interrupted.
+              It also puts less I/O load on the servers.
             </p>
+
             <div class="code-block">
               <span class="code-label">Upload to cluster</span>
               <pre>rsync -azh --info=progress2 ./local_data/ &lt;id&gt;@solar.cs.sfu.ca:/project/&lt;lab&gt;/data/</pre>
@@ -174,9 +182,56 @@
               <span class="code-label">Download from cluster</span>
               <pre>rsync -azh --info=progress2 &lt;id&gt;@solar.cs.sfu.ca:/project/&lt;lab&gt;/results/ ./results/</pre>
             </div>
+
+            <h3>rsync Flags Explained</h3>
+            <div class="table-wrap">
+              <table style="min-width:400px">
+                <thead><tr><th>Flag</th><th>Meaning</th></tr></thead>
+                <tbody>
+                  <tr><td><code>-a</code></td><td>Archive mode: preserves permissions, timestamps, symlinks, and recurses into directories.</td></tr>
+                  <tr><td><code>-z</code></td><td>Compress data during transfer (reduces bandwidth usage).</td></tr>
+                  <tr><td><code>-h</code></td><td>Human-readable output (e.g., shows sizes in MB/GB).</td></tr>
+                  <tr><td><code>--info=progress2</code></td><td>Show overall transfer progress. Use <code>-P</code> if <code>--info=progress2</code> is not available.</td></tr>
+                  <tr><td><code>--delete</code></td><td>(Optional) Remove files at the destination that no longer exist at the source.</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout callout-info">
+              <span class="material-symbols-outlined">lightbulb</span>
+              <div>
+                Since SOLAR uses SSH port 24, add <code>-e "ssh -p24"</code> to your rsync command when
+                transferring directly:
+                <code>rsync -azh -e "ssh -p24" ./data/ &lt;id&gt;@solar.cs.sfu.ca:/project/&lt;lab&gt;/</code>
+              </div>
+            </div>
+
+            <h3>Transfers to/from DRAC Clusters (Cedar, FIR)</h3>
             <p>
-              For transfers from Compute Canada (Cedar), you can also use
-              <a href="https://www.globus.org/" target="_blank" rel="noreferrer">Globus</a>.
+              Many SFU researchers also use national HPC clusters operated by the
+              <a href="https://alliancecan.ca/" target="_blank" rel="noreferrer">Digital Research Alliance of Canada</a>
+              (formerly Compute Canada). The two most relevant clusters are:
+            </p>
+            <ul>
+              <li><strong><a href="https://docs.alliancecan.ca/wiki/Cedar" target="_blank" rel="noreferrer">Cedar</a></strong>
+                &mdash; located at SFU, a general-purpose cluster with large GPU and CPU partitions.</li>
+              <li><strong><a href="https://docs.alliancecan.ca/wiki/FIR" target="_blank" rel="noreferrer">FIR</a></strong>
+                &mdash; a newer DRAC cluster also hosted at SFU, designed as a next-generation replacement with
+                updated hardware. See the
+                <a href="https://docs.alliancecan.ca/wiki/FIR" target="_blank" rel="noreferrer">FIR documentation</a>
+                for access and specifications.</li>
+            </ul>
+            <p>You can transfer data between SOLAR and these clusters using rsync or Globus:</p>
+            <div class="code-block">
+              <span class="code-label">rsync from Cedar to SOLAR</span>
+              <pre>rsync -azh --info=progress2 &lt;user&gt;@cedar.computecanada.ca:/scratch/&lt;user&gt;/data/ /project/&lt;lab&gt;/data/</pre>
+            </div>
+            <p>
+              <a href="https://www.globus.org/" target="_blank" rel="noreferrer"><strong>Globus</strong></a>
+              is a web-based file transfer service optimized for large research datasets. It handles
+              authentication, retries, and parallelism automatically, and works well for very large transfers
+              between institutional clusters. Both Cedar and FIR have Globus endpoints. See the
+              <a href="https://docs.alliancecan.ca/wiki/Globus" target="_blank" rel="noreferrer">DRAC Globus guide</a>
+              for setup instructions.
             </p>
           </section>
 

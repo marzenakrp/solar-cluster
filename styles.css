@@ -749,7 +749,7 @@ tbody tr:hover { background: var(--c-surface-hover); }
   box-shadow: 0 0 0 3px rgba(37,99,235,0.1);
 }
 
-/* ── Lab admin table ────────────────────────────────── */
+/* ── Lab flip cards ─────────────────────────────────── */
 .lab-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -757,24 +757,73 @@ tbody tr:hover { background: var(--c-surface-hover); }
   margin: 14px 0;
 }
 
-.lab-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 12px 14px;
-  background: var(--c-surface);
-  border: 1px solid var(--c-border-light);
+.lab-card {
+  perspective: 600px;
+  height: 80px;
+  cursor: pointer;
+  outline: none;
+}
+
+.lab-card-inner {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transition: transform 0.45s ease;
+  transform-style: preserve-3d;
+}
+
+.lab-card.flipped .lab-card-inner {
+  transform: rotateY(180deg);
+}
+
+.lab-card-front,
+.lab-card-back {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
   border-radius: var(--radius-sm);
+  border: 1px solid var(--c-border-light);
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
 }
 
-.lab-item .lab-name {
+.lab-card-front {
+  background: var(--c-surface);
+}
+
+.lab-card-back {
+  background: var(--c-primary);
+  transform: rotateY(180deg);
+  color: #fff;
+  text-align: center;
+  border-color: var(--c-primary);
+}
+
+.lab-name {
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 0.88rem;
 }
 
-.lab-item .lab-account {
-  font-size: 0.82rem;
+.lab-account {
+  font-size: 0.8rem;
   color: var(--c-text-tertiary);
+  margin-top: 2px;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.lab-admin-label {
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  opacity: 0.75;
+  margin-bottom: 2px;
+}
+
+.lab-admin-name {
+  font-weight: 600;
+  font-size: 0.92rem;
 }
 
 /* ── FAQ accordion ──────────────────────────────────── */

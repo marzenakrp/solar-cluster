@@ -184,13 +184,18 @@ srun python train.py</pre>
 
           <section class="doc-section">
             <h2 id="file-transfer">File Transfer</h2>
+            <p><a href="./storage-software.html#transfer"><code>rsync</code></a> &mdash; syncs files efficiently; only sends differences. Flags: <code>-a</code> (archive), <code>-z</code> (compress), <code>-h</code> (human-readable).</p>
             <div class="code-block">
-              <pre># Upload
+              <pre># Upload to SOLAR
 rsync -azh --info=progress2 ./data/ &lt;id&gt;@solar.cs.sfu.ca:/project/&lt;lab&gt;/data/
 
-# Download
-rsync -azh --info=progress2 &lt;id&gt;@solar.cs.sfu.ca:/project/&lt;lab&gt;/results/ ./results/</pre>
+# Download from SOLAR
+rsync -azh --info=progress2 &lt;id&gt;@solar.cs.sfu.ca:/project/&lt;lab&gt;/results/ ./results/
+
+# Transfer from Cedar/FIR to SOLAR (run on SOLAR head node)
+rsync -azh --info=progress2 &lt;user&gt;@cedar.computecanada.ca:/scratch/&lt;user&gt;/data/ /project/&lt;lab&gt;/data/</pre>
             </div>
+            <p>For very large transfers between DRAC clusters and SOLAR, use <a href="https://docs.alliancecan.ca/wiki/Globus" target="_blank" rel="noreferrer">Globus</a>.</p>
           </section>
 
           <section class="doc-section">
