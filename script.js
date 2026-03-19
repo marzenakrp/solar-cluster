@@ -10,6 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
 /* ── Active nav highlighting ─────────────────────────── */
 const NAV_GROUPS = {
   intro: ["intro", "account"],
+  nodes: ["nodes", "monitoring"],
   jupyter: ["jupyter", "vscode", "tmux", "cheatsheet", "cuda"],
 };
 

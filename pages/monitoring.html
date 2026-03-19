@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Monitoring | SOLAR Cluster Docs</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body data-page="monitoring">
+    <header class="header">
+      <a class="header-brand" href="../index.html">
+        <div class="logo">S</div>
+        <div class="header-brand-text"><h1>SOLAR</h1><span>SFU CS HPC Cluster</span></div>
+      </a>
+      <nav>
+        <ul class="header-nav">
+          <li><a data-nav="home" href="../index.html">Home</a></li>
+          <li><a data-nav="intro" href="./introduction.html">Get Started</a></li>
+          <li><a data-nav="slurm" href="./slurm.html">Slurm</a></li>
+          <li><a data-nav="nodes" href="./nodes.html">Nodes</a></li>
+          <li><a data-nav="jupyter" href="./jupyter.html">Guides</a></li>
+          <li><a data-nav="faq" href="./faq.html">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-right">
+        <a class="header-link" href="https://sfu-solar.slack.com" target="_blank" rel="noreferrer">
+          <span class="material-symbols-outlined" style="font-size:16px">chat</span> Slack
+        </a>
+      </div>
+      <button class="mobile-toggle" aria-label="Menu">
+        <span class="material-symbols-outlined" style="font-size:26px">menu</span>
+      </button>
+    </header>
+
+    <div class="page-body">
+      <div class="sidebar-overlay"></div>
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Getting Started</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="intro" href="./introduction.html"><span class="material-symbols-outlined">info</span> Introduction</a></li>
+            <li><a data-nav="account" href="./account-access.html"><span class="material-symbols-outlined">key</span> Request Account</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Running Jobs</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="slurm" href="./slurm.html"><span class="material-symbols-outlined">play_circle</span> Slurm Guide</a></li>
+            <li><a data-nav="nodes" href="./nodes.html"><span class="material-symbols-outlined">dns</span> Nodes</a></li>
+            <li><a data-nav="monitoring" href="./monitoring.html"><span class="material-symbols-outlined">monitoring</span> Monitoring</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Environment</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Guides</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
+            <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Help</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="faq" href="./faq.html"><span class="material-symbols-outlined">help</span> FAQ</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-toc">
+          <div class="sidebar-heading">On this page</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div class="content-inner" style="max-width:1100px">
+          <nav class="breadcrumbs">
+            <a href="../index.html">Home</a> <span class="sep">›</span> Monitoring
+          </nav>
+
+          <h1 class="page-title">Cluster Monitoring</h1>
+          <p class="page-subtitle">
+            Live Grafana dashboards for SOLAR cluster health, GPU utilization, node status, and resource usage.
+            Use this to check node availability before submitting jobs and to monitor your running workloads.
+          </p>
+
+          <section class="doc-section">
+            <h2 id="dashboard">Grafana Dashboard</h2>
+            <p>
+              The embedded dashboard below shows real-time cluster metrics. If the dashboard doesn't load,
+              you may need to be on the SFU network or VPN.
+            </p>
+            <div class="callout callout-info">
+              <span class="material-symbols-outlined">lightbulb</span>
+              <div>
+                <strong>Can't see the dashboard?</strong>
+                <a href="http://grafana.cs.sfu.ca/" target="_blank" rel="noreferrer">Open Grafana directly</a>
+                in a new tab. You must be connected to the SFU network or VPN.
+              </div>
+            </div>
+            <div class="grafana-embed">
+              <iframe
+                src="http://grafana.cs.sfu.ca/"
+                title="SOLAR Cluster Grafana Dashboard"
+                loading="lazy"
+                allowfullscreen
+              ></iframe>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="what-to-monitor">What to Monitor</h2>
+            <ul>
+              <li><strong>GPU utilization</strong> &mdash; check that your jobs are actually using the GPUs they requested. Consistently low utilization (&lt;30%) may lead to job termination.</li>
+              <li><strong>GPU memory (VRAM)</strong> &mdash; verify you're not wasting high-VRAM GPUs on small models. If you only need 10 GB, don't request an 80 GB A100.</li>
+              <li><strong>CPU and RAM usage</strong> &mdash; ensure your data loading pipelines have enough CPU threads and memory.</li>
+              <li><strong>Node availability</strong> &mdash; before submitting, check which nodes have free resources to reduce queue wait time.</li>
+            </ul>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="cli-monitoring">Command-Line Monitoring</h2>
+            <p>You can also check resources directly from the terminal:</p>
+            <div class="code-block">
+              <span class="code-label">Check GPU utilization on your allocated node</span>
+              <pre>nvidia-smi</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">Watch GPU usage in real time (every 2 seconds)</span>
+              <pre>watch -n2 nvidia-smi</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">Slurm cluster overview</span>
+              <pre>squeue -o "%u %a %N %b %t"
+sinfo -o "%N %G"</pre>
+            </div>
+            <div class="callout callout-warn">
+              <span class="material-symbols-outlined">warning</span>
+              <div>
+                Use <code>watch nvidia-smi</code> only on your <strong>allocated compute node</strong>, not the
+                head node. And avoid tight-loop polling of Slurm commands like <code>squeue</code> — the Grafana
+                dashboards are a better way to monitor cluster-wide status.
+              </div>
+            </div>
+          </section>
+
+          <footer class="page-footer">
+            <span>SOLAR Cluster Documentation &mdash; SFU CS</span>
+            <div class="prev-next">
+              <a href="./nodes.html"><span class="material-symbols-outlined">arrow_back</span> Nodes</a>
+              <a href="./storage-software.html">Next: Storage <span class="material-symbols-outlined">arrow_forward</span></a>
+            </div>
+          </footer>
+        </div>
+      </main>
+    </div>
+    <script src="../script.js"></script>
+  </body>
+</html>
