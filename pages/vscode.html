@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VSCode Remote SSH | SOLAR Cluster Docs</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body data-page="vscode">
+    <header class="header">
+      <a class="header-brand" href="../index.html">
+        <div class="logo">S</div>
+        <div class="header-brand-text"><h1>SOLAR</h1><span>SFU CS HPC Cluster</span></div>
+      </a>
+      <nav>
+        <ul class="header-nav">
+          <li><a data-nav="home" href="../index.html">Home</a></li>
+          <li><a data-nav="intro" href="./introduction.html">Get Started</a></li>
+          <li><a data-nav="slurm" href="./slurm.html">Slurm</a></li>
+          <li><a data-nav="nodes" href="./nodes.html">Nodes</a></li>
+          <li><a data-nav="jupyter" href="./jupyter.html">Guides</a></li>
+          <li><a data-nav="faq" href="./faq.html">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-right">
+        <a class="header-link" href="https://sfu-solar.slack.com" target="_blank" rel="noreferrer">
+          <span class="material-symbols-outlined" style="font-size:16px">chat</span> Slack
+        </a>
+      </div>
+      <button class="mobile-toggle" aria-label="Menu">
+        <span class="material-symbols-outlined" style="font-size:26px">menu</span>
+      </button>
+    </header>
+
+    <div class="page-body">
+      <div class="sidebar-overlay"></div>
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Getting Started</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="intro" href="./introduction.html"><span class="material-symbols-outlined">info</span> Introduction</a></li>
+            <li><a data-nav="account" href="./account-access.html"><span class="material-symbols-outlined">key</span> Request Account</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Running Jobs</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="slurm" href="./slurm.html"><span class="material-symbols-outlined">play_circle</span> Slurm Guide</a></li>
+            <li><a data-nav="nodes" href="./nodes.html"><span class="material-symbols-outlined">dns</span> Nodes</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Environment</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Guides</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
+            <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Help</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="faq" href="./faq.html"><span class="material-symbols-outlined">help</span> FAQ</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-toc">
+          <div class="sidebar-heading">On this page</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div class="content-inner">
+          <nav class="breadcrumbs">
+            <a href="../index.html">Home</a> <span class="sep">›</span> <a href="./jupyter.html">Guides</a> <span class="sep">›</span> VSCode Remote SSH
+          </nav>
+
+          <h1 class="page-title">VSCode Remote SSH</h1>
+          <p class="page-subtitle">
+            Connect Visual Studio Code to the SOLAR cluster for a full IDE experience with remote file editing,
+            integrated terminal, and debugging &mdash; all running on cluster hardware.
+          </p>
+
+          <section class="doc-section">
+            <h2 id="setup">SSH Config Setup</h2>
+            <p>
+              SOLAR uses a non-standard SSH port (<strong>24</strong>). You need to configure this in your
+              local SSH config file so VSCode can connect.
+            </p>
+            <p>Edit (or create) <code>~/.ssh/config</code> on your local machine:</p>
+            <div class="code-block">
+              <span class="code-label">~/.ssh/config</span>
+              <pre>Host solar
+    HostName solar.cs.sfu.ca
+    User &lt;your_computing_id&gt;
+    Port 24
+
+Host solar-node-*
+    HostName %h
+    User &lt;your_computing_id&gt;
+    Port 24
+    ProxyJump solar</pre>
+            </div>
+            <p>
+              The <code>solar-node-*</code> entry lets you connect directly to compute nodes by jumping
+              through the head node (requires an active Slurm allocation on that node).
+            </p>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="connect-head">Connecting to the Head Node</h2>
+            <ol>
+              <li>Install the <strong>Remote - SSH</strong> extension in VSCode.</li>
+              <li>Open the Command Palette (<code>Cmd+Shift+P</code> / <code>Ctrl+Shift+P</code>).</li>
+              <li>Type <strong>"Remote-SSH: Connect to Host"</strong> and select <code>solar</code>.</li>
+              <li>VSCode will open a new window connected to the head node.</li>
+            </ol>
+            <div class="callout callout-warn">
+              <span class="material-symbols-outlined">warning</span>
+              <div>
+                The head node is for editing files and submitting jobs only. Do <strong>not</strong> run heavy
+                computations through the VSCode terminal on the head node. Use the integrated terminal to
+                submit Slurm jobs instead.
+              </div>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="connect-compute">Connecting to a Compute Node</h2>
+            <p>
+              To get GPU access in VSCode (e.g., for debugging with breakpoints), connect to an allocated
+              compute node through the head node:
+            </p>
+            <ol>
+              <li>SSH into the head node and request an allocation:
+                <div class="code-block"><pre>salloc --gres=gpu:1 --cpus-per-task=4 --mem=16G -w cs-venus-08</pre></div>
+              </li>
+              <li>In VSCode, connect to <code>solar-node-cs-venus-08</code> (the ProxyJump config handles the hop).</li>
+              <li>VSCode will tunnel through the head node and connect directly to the compute node.</li>
+            </ol>
+            <div class="callout callout-info">
+              <span class="material-symbols-outlined">lightbulb</span>
+              <div>
+                The SSH session to the compute node will be terminated automatically when your Slurm allocation
+                expires. Save your work before the allocation time runs out.
+              </div>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="extensions">Recommended Extensions</h2>
+            <p>These extensions work well with remote HPC development:</p>
+            <ul>
+              <li><strong>Python</strong> &mdash; IntelliSense, debugging, linting for Python code.</li>
+              <li><strong>Jupyter</strong> &mdash; Run notebooks directly in VSCode (still needs a Slurm allocation for GPU).</li>
+              <li><strong>Remote - SSH</strong> &mdash; Core extension for remote connections.</li>
+              <li><strong>GitLens</strong> &mdash; Enhanced Git integration.</li>
+            </ul>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="troubleshooting">Troubleshooting</h2>
+            <ul>
+              <li><strong>Connection timeout:</strong> Make sure you're using port 24 in your SSH config. Verify with <code>ssh solar</code> from terminal first.</li>
+              <li><strong>Cannot connect to compute node:</strong> Ensure you have an active Slurm allocation on that node. Check with <code>squeue -u $USER</code>.</li>
+              <li><strong>VSCode server fails to install:</strong> The head node has limited disk in <code>/home</code>. Check your quota with <code>quota -s</code>. VSCode server installs to <code>~/.vscode-server/</code>.</li>
+              <li><strong>Extensions not working:</strong> Extensions run on the remote side. Install them in the remote window, not locally.</li>
+            </ul>
+          </section>
+
+          <footer class="page-footer">
+            <span>SOLAR Cluster Documentation &mdash; SFU CS</span>
+            <div class="prev-next">
+              <a href="./jupyter.html"><span class="material-symbols-outlined">arrow_back</span> Jupyter Notebooks</a>
+              <a href="./tmux.html">Next: tmux & Screen <span class="material-symbols-outlined">arrow_forward</span></a>
+            </div>
+          </footer>
+        </div>
+      </main>
+    </div>
+    <script src="../script.js"></script>
+  </body>
+</html>

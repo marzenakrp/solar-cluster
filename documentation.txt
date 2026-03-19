@@ -1,0 +1,211 @@
+Solar Cluster User Guide
+https://tinyurl.com/solar-cluster-tutorial
+This document is an introduction to the SFU CS Solar cluster -- largely inspired by the SkyNet cluster docs.
+Note: members of https://groups.google.com/g/sfu-solar can edit this document (request access to edit). Please mention your advisor's name in the request for access.
+Solar Cluster Introduction
+<computer_name>.cs.sfu.ca
+
+Complete list of compute machines in this spreadsheet.  
+Infrastructure machines:
+solar.cs.sfu.ca - login node and slurm control node; alias of cs-solar.cmpt.sfu.ca1
+saturn.cs.sfu.ca - File server; 24-core, 256GB RAM, 235TB storage; cs-saturn.cmpt.sfu.ca2
+How to Get Access
+You must first have an SFU computing username and be signed up on the SFU VCR slack workspace. You need a slack workspace admin to invite you to sign up.. 
+Join the #solar-users slack channel, and contact your lab admin (see lab admins list below) to be added to the appropriate slurm lab account.
+Read this doc to understand how to use the cluster appropriately. Note that you must use SLURM.
+Add your name, username, and lab account association to the user spreadsheet
+Expectations and AdviceSolar Cluster
+We expect everyone who uses these machines to be aware of the resources available and use them wisely. The most important resources tend to be storage and GPUs, so we have a few rules around these things.
+
+Please note that hardware utilization on each GPU node is regularly spot-checked, jobs with unreasonably low utilization (for example, only using 10GB of vRAM for a long time on an 80GB GPU, or the GPU utilization is consistently less than 30%, etc.) may be terminated without notice.
+
+Please only use interactive sessions for debugging purposes / very short jobs / short operations like moving data etc. All actual jobs/experiments should be running using an SBATCH script.
+Head Node
+Log in to the head node (identified above) to do any work.  SSH is on port 24: ssh -p24 solar.cs.sfu.ca. Note that if your currently logged in user differs from your computing id, you’ll need to specifically tell ssh which user to log in as: ssh -p24 <computingid>@ … . 
+Launch slurm jobs, tmux sessions, jupyter notebooks, visualization servers, vim sessions etc. on this node. Logging in directly to other nodes in the cluster is not possible. This makes maintenance easier because it means nodes can be rebooted as long as they don't have any slurm jobs running on them. User can ssh to allocated nodes since Nov 28, 2025
+
+Do not run resource intensive processes on the head node -- this includes processes that use GPU(s), a significant number of CPU cores, do a significant amount of I/O etc. The head node is everyone's interface to the cluster and running resource intensive processes can degrade everyone's experience.
+Storage
+We would like to keep home directories small (30G quota). Large files (data) should be outside the home directory in one of the large shared spaces. Please note that all these file systems have NO BACKUPS currently.
+/project/<lab_name> (e.g., /project/3dlg-hcvc/) - shared read/write space for all members of lab
+If you can’t access this even though groups says you should, execute newgrp <group> to work around NFS limitations (when you are members of > 16 groups)
+/project/datasets - read-only large datasets space (admins can move large, shared datasets here)
+/home/<username> - your home directory, fast local storage on each node (30G quota), use for code etc. Note that home folder is separate on each node.
+/localscratch/<username> - your scratch directory, fast local storage on each node, use for experiment data. Note that localscratch is visible only from a specific node, not the Solar head node.
+
+DO NOT DOWNLOAD DATA INTO YOUR HOME DIRECTORY! Some datasets are already available at cd/project/datasets. If a dataset is not available, then first download it into a /project/<lab_name>/<dataset> location and then ask an admin to move it into /project/datasets/<dataset> for permanent read-only storage.
+
+If you are running an IO-heavy experiment (e.g., datasets with many images) DO NOT read or write to /project/ . Instead, we HIGHLY RECOMMEND using the faster SSD on each node at /localscratch . The first time you need this space, create a directory at /localscratch/<username>/ and   (the folder will be automatically created for users since Nov 28, 2025) put data code etc. there.  Note there is limited space on this local storage, so clean up after yourself when you no longer need the data to be local.  The admins may bug you about this!
+
+Transferring files to/from the cluster. When transferring files to/from the cluster, it is preferred to use rsync instead of scp. rsync is faster and puts less load on the servers. rsync -azh can be used as a replacement for  scp and --info=progress2 (or -P if --info=progress2 is not available) gives a progress indicator.
+Alternatively, you can use Globus to transfer from/to Cedar.
+Software
+The software we use tends to change quickly, and it's easy to install, so we've found it not all that useful to maintain central installations of popular libraries. You should install your own versions of torch/tensorflow in your own virtualenv or miniconda environment.  Here is an example of installing miniconda, creating an environment, installing pytorch and torchvision, and checking that it all works as expected:
+wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+bash Miniconda3-latest-Linux-x86_64.sh
+source ~/miniconda3/etc/profile.d/conda.sh
+conda create -n pytorch_env python=3.7
+conda activate pytorch_env
+conda install pytorch torchvision "Pillow<7" -c torch # NOTE: "Pillow<7" requests xPillow<7 due to recent torchvision bug, which should be fixed soon
+python -c 'import torch; import torchvision; print("Will print True below if success!"); print(torch.cuda.is_available());'
+
+Transferring environments between nodes. Once you have an environment created on a cluster node, the recommended workflow is to package it up into a tar archive so it can be extracted and activated at the beginning of a job script on any node. See https://conda.github.io/conda-pack/ for a convenient tool that achieves this without requiring miniconda installation on the target node.
+
+USE SLURM. If you don't use SLURM then GPU usage conflicts might emerge and cause unexpected job failures.  Here is a slurm document link https://slurm.schedmd.com/overview.html .
+
+Example 0: check cluster status (shows user, node, gpu allocations and job status) so you can pick a free node
+squeue -o "%u %a %N %b %t"
+
+more statistics:
+squeue -o "%.10i %.9P %.8j %.8u %.2t %.10M %.10l %.6D %.6C %.6m %R"
+
+Example 1: run interactive job requesting one GPU and 4 CPUs with 16G RAM of any type on any available node:
+salloc --gres=gpu:1 --cpus-per-task=4 --mem=16G
+
+Example 2: run interactive job requesting two A40 GPUs and 8 CPUs with 16G RAM on cs-venus-07 node:
+salloc --gres=gpu:a40:2 --cpus-per-task=8 --mem=16G -w cs-venus-07
+
+Example 4: run an experiment script (non-interactive, longer experiment). Create an SBATCH script file in the login node as below:
+#!/bin/bash
+#SBATCH -J my_experiment     # Name that will show up in squeue
+#SBATCH --gres=gpu:4         # Request 4 GPU "generic resource"
+#SBATCH --time=0-03:00       # Max job time is 3 hours
+#SBATCH --mem=32G            # Max memory (CPU) 16GB
+#SBATCH --cpus-per-task=4    # Request 4 CPU threads
+#SBATCH --output=%N-%j.out   # Terminal output to file named (hostname)-(jobid).out
+#SBATCH --nodelist=cs-venus-07   # if needed, set the node you want (similar to -w xyz)
+
+# The SBATCH directives above set options similarly to command line arguments to srun
+# Run this script with: sbatch my_experiment.sh
+# The job will appear on squeue and output will be written to the current directory
+# You can do tail -f <output_filename> to track the job.
+# You can kill the job using scancel squ<job_id> where you can find the <job_id> from squeue
+
+# Your experiment setup logic here
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate pytorch_env
+hostname
+
+
+# Note the actual command is run through srun
+srun python main.py --batch-size 1024 --epochs 100
+
+Then run with sbatch my_experiment.sh (assuming the above script is my_experiment.sh) . Note that your code goes in the main.py we called above.  The job should show up on squeue after you run the above script.
+
+Example 5: cancel a job
+scancel <job_id>
+
+Example 6: check hardware info for a specific node
+scontrol show node cs-venus-17
+
+Example 7: ssh to a node:
+You can SSH into compute nodes that are already allocated to them. These SSH sessions are managed by Slurm, ensuring that you can only access the assigned resources. When the allocation expires, the SSH session will be automatically terminated. 
+
+Request the node first:
+salloc --gres=gpu:a40:2 --cpus-per-task=8 --mem=16G -w cs-venus-07 
+
+Then you can ssh to the node from the Solar head node or your own machines (need to jump from the head node)
+ssh cs-venus-07 -p24 
+
+
+Multi-GPU usage
+If you leverage torch.nn.DataParallel, don't, it's superseded by  https://pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html
+More importantly, DistributedDataParallel NEEDS 1 process (task) per GPU. Please make sure you request the same number of tasks (defaults to 1) matching your number of gpus.
+Make sure you ask for 1 process (task) per GPU. Adjust your memory requirements to span K processes.
+If you don’t, you risk destabilizing the node, or causing resource contention.
+
+#SBATCH --ntasks-per-node=4  # Defaults to 1, needs to match --gres=gpu:4
+#SBATCH --gres=gpu:4
+#SBATCH --cpus-per-task=4  # You can give each process multiple threads/cpus
+#SBATCH --mem=128G  # 128/4 = 32GB per process
+
+If you try to launch multiple processes from a single (multithreaded) process, at best your job will fail, at worst you can destabilize the node (if you only asked for 1 process/task)
+
+For jobs using PyTorch-lightning, please also check: https://lightning.ai/docs/pytorch/stable/clouds/cluster_advanced.html
+
+
+GPU selection: the GPU type can be specified in the --gres=gpu:<type>:<number> argument. You can see the full list of nodes and types of GPUs via the command sinfo -o "%N %G" .
+
+Do not use nohup to run your bash script. This will create a job with no assigned user name. Your job might be terminated if we find an unassigned job using GPU resources. 
+
+Do not redefine the tail environment variable that slurm sets.	
+Do not make calls to any slurm utilities (squeue, sbatch, sinfo, any of the commands in wiki/slurm-aliases, etc.) in a tight loop (like watch squeue). These result in a remote procedure call being executed on the slurm controller node, which can then become overwhelmed and will begin killing jobs.
+
+Also note that if you follow this procedure, killing your job with scancel <job_id> will take some time (your job status will become CG). If your job remains CG after a few minutes, you might need to log out and log in again. 
+
+
+
+More advanced SLURM Examples
+Example of how to handle preemption from inside a job to interrupt and resume jobs (ignore parts about “overcap” as we no longer use that feature in the cluster): skynet-overcap-example
+PyTorch Distributed Data Parallel (multi-node jobs): skynet-ddp-slurm-example
+
+Partitions
+All jobs are assigned to a partition by SLURM before they run. Different partitions determine a job’s priority and the resources it can use. In short, two main factors determine your job’s priority: the owner of the nodes requested by your job and the requested wall-time of the job.
+Node ownership:
+ Your job has the highest priority on nodes contributed by your group. This means that when you request resources on your group’s nodes, SLURM may, if necessary, terminate jobs from other groups running on your group’s nodes. Conversely, you can also run jobs on nodes contributed by other groups, in which case their jobs may terminate yours. These actions are automatically handled by the SLURM scheduler, and no manual intervention is required. To view the ownership of all nodes, run the sinfo command.
+
+
+Job run time:
+The longer the requested run time of your job, the lower its priority. On Solar, the maximum allowed job run time is 7 days, corresponding to the long partition. The next limits are 3 days for the short partition and 8 hours for the interactive partition. You may request any run time up to 7 days, and SLURM will automatically place your job into the appropriate partition. Interactive jobs may request at most 8 hours to ensure fair and efficient use of resources.
+
+Lab Admins List & Getting Help
+Your main points of contact are the lab admins listed below and the #solar-users channel on the SFU VCR slack. Feel free to ask about any specific technical or other problem! To report issues with networking, node availability, node configuraadmintion etc. file an issue ticket with helpdesk@cs.sfu.ca and make sure to a) have “[CS GPU cluster]” in the email title; b) add cs-gpu-admin@sfu.ca to the CC list; c) state what you did, what you expected, what you observed -- the template at https://docs.computecanada.ca/wiki/Technical_support#Support_request_example is a good example of how to file a support ticket.
+CS ITS (responsible for bringing in nodes, maintenance, networking etc.)
+Admins: Sarath Jayewardena, Chingtai Wong
+Slurm account: compsci
+3DLG (Angel Chang and Manolis Savva)
+Admins: Yiming Zhang
+Slurm account: 3dlg-hcvc-lab
+Animation Lab (KangKang Yin)
+Admins: Zeshi Yang
+Slurm account: kang-lab
+Aksoy Lab (Yagiz Aksoy)
+Admins: Mahdi Miangoleh
+Slurm account: aksoy-lab
+Furukawa Lab (Yasu Furukawa)
+Admins: Xingguang Yan  (Unkown)
+Slurm account: furukawa-lab
+MARS Lab (Mo Chen) & AIRob Lab (Hang Ma) & Rosie Lab (Angelica Lim)
+Admins: Zhitian Zhang, Bita Azari
+Slurm account: mars-lab
+MIAL Lab (Ghassan Hamarneh)
+Admins: Ben Cardoen, Kumar Abhishek
+Slurm account: mial-lab
+Zhang Lab (Richard Hao Zhang)
+Admins: Akshay Gadi Patil
+Slurm account: zhang-lab
+Libbrecht Lab (Maxwell Libbrecht)
+Admins: Neda Shokraneh
+Slurm account: compbio-lab
+Theia Lab (Andrea Tagliasacchi)
+Admins: 
+Slurm account: theia-lab
+NL Lab (Anoop Sarkar)
+Admins: Hassan S Shavarani
+Slurm account: nl-lab
+
+Information for admins is available in the admin guide.  We also keep a frequently asked questions (FAQs) document that provides solutions to issues that users may typically encounter.  Please feel free to add to this document if you have resolved an issue that is of general interest to cluster users.
+
+
+
+
+
+
+
+
+
+
+
+The following issue is cleared on Aug 29, 2024! 
+Note If you run into `out of memory` errors when you use srun even though you requested sufficient memory, for example:
+srun -J "interactive-bash" --gres=gpu:1 --mem=64GB --cpus-per-task=4 --pty bash
+
+Then execute the command:
+ulimit -Su unlimited
+This is a workaround, srun inherits the protections from the login node because it inherits the environment of the parent shell. Unlike the login node, where hard limits prevent any overuse, on compute nodes this is managed by SLURM, so users are free to adjust/correct these limits when they’re too low. SLURM will still kill your job if you exceed limits (e.g. allocate 70GB when you request 64).
+Always specify memory limits, because the default may change, and suddenly your existing jobs fail.
+
+There is no –qos=overcap option after Aug 29, 2024! 
+Example 3: run interactive job requesting two Titan Xp GPUs and 8 CPUs on cs-gpu1 node when group resource limit has been reached (your program may be terminated when users with higher priority run a job):
+srun -J "test" --gres=gpu:titan_xp:2 --qos=overcap --cpus-per-task=8 -w cs-gpu1 --pty bash
+

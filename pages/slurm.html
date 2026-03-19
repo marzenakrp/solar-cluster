@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Slurm Guide | SOLAR Cluster Docs</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body data-page="slurm">
+    <header class="header">
+      <a class="header-brand" href="../index.html">
+        <div class="logo">S</div>
+        <div class="header-brand-text"><h1>SOLAR</h1><span>SFU CS HPC Cluster</span></div>
+      </a>
+      <nav>
+        <ul class="header-nav">
+          <li><a data-nav="home" href="../index.html">Home</a></li>
+          <li><a data-nav="intro" href="./introduction.html">Get Started</a></li>
+          <li><a data-nav="slurm" href="./slurm.html">Slurm</a></li>
+          <li><a data-nav="nodes" href="./nodes.html">Nodes</a></li>
+          <li><a data-nav="jupyter" href="./jupyter.html">Guides</a></li>
+          <li><a data-nav="faq" href="./faq.html">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-right">
+        <a class="header-link" href="https://sfu-solar.slack.com" target="_blank" rel="noreferrer">
+          <span class="material-symbols-outlined" style="font-size:16px">chat</span> Slack
+        </a>
+      </div>
+      <button class="mobile-toggle" aria-label="Menu">
+        <span class="material-symbols-outlined" style="font-size:26px">menu</span>
+      </button>
+    </header>
+
+    <div class="page-body">
+      <div class="sidebar-overlay"></div>
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Getting Started</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="intro" href="./introduction.html"><span class="material-symbols-outlined">info</span> Introduction</a></li>
+            <li><a data-nav="account" href="./account-access.html"><span class="material-symbols-outlined">key</span> Request Account</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Running Jobs</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="slurm" href="./slurm.html"><span class="material-symbols-outlined">play_circle</span> Slurm Guide</a></li>
+            <li><a data-nav="nodes" href="./nodes.html"><span class="material-symbols-outlined">dns</span> Nodes</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Environment</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Guides</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
+            <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Help</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="faq" href="./faq.html"><span class="material-symbols-outlined">help</span> FAQ</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-toc">
+          <div class="sidebar-heading">On this page</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div class="content-inner">
+          <nav class="breadcrumbs">
+            <a href="../index.html">Home</a> <span class="sep">›</span> Slurm Guide
+          </nav>
+
+          <h1 class="page-title">Slurm Guide</h1>
+          <p class="page-subtitle">
+            All experiments on SOLAR must run through Slurm. This page covers what Slurm is, core concepts,
+            interactive jobs, batch scripts, multi-GPU usage, and partition rules.
+          </p>
+
+          <!-- Introduction to Slurm -->
+          <section class="doc-section">
+            <h2 id="what-is-slurm">What is Slurm?</h2>
+            <p>
+              <strong>Slurm</strong> (Simple Linux Utility for Resource Management) is an open-source workload manager
+              used by many of the world's supercomputers and HPC clusters. It handles three key tasks:
+            </p>
+            <ul>
+              <li><strong>Resource allocation</strong> &mdash; assigns compute nodes, GPUs, CPUs, and memory to jobs.</li>
+              <li><strong>Job scheduling</strong> &mdash; queues pending jobs and launches them when resources become available, respecting priorities.</li>
+              <li><strong>Job management</strong> &mdash; monitors running jobs, enforces time/memory limits, and cleans up completed work.</li>
+            </ul>
+            <p>
+              On SOLAR, Slurm ensures that multiple labs can share the same hardware fairly. Without it, users would
+              manually compete for GPUs, leading to conflicts and wasted resources.
+            </p>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="key-concepts">Key Concepts</h2>
+            <h3>Jobs</h3>
+            <p>
+              A <em>job</em> is a request for resources plus a program to run. There are two types:
+            </p>
+            <ul>
+              <li><strong>Interactive jobs</strong> (<code>salloc</code>) &mdash; give you an interactive shell on a compute node. Use for debugging, quick tests, and data exploration.</li>
+              <li><strong>Batch jobs</strong> (<code>sbatch</code>) &mdash; submit a script that runs unattended. Use for experiments, training runs, and anything longer than a few minutes.</li>
+            </ul>
+
+            <h3>Resources</h3>
+            <p>When submitting a job you request specific resources:</p>
+            <ul>
+              <li><code>--gres=gpu:&lt;type&gt;:&lt;count&gt;</code> &mdash; number and type of GPUs.</li>
+              <li><code>--cpus-per-task=&lt;n&gt;</code> &mdash; CPU threads for your process.</li>
+              <li><code>--mem=&lt;size&gt;</code> &mdash; total CPU memory (RAM).</li>
+              <li><code>--time=&lt;d-hh:mm&gt;</code> &mdash; maximum wall-clock time.</li>
+            </ul>
+
+            <h3>Partitions</h3>
+            <p>
+              Jobs are automatically placed into partitions based on requested wall time. Shorter jobs receive
+              higher scheduling priority:
+            </p>
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>Partition</th><th>Max Wall Time</th><th>Priority</th></tr></thead>
+                <tbody>
+                  <tr><td><strong>interactive</strong></td><td>8 hours</td><td>Highest</td></tr>
+                  <tr><td><strong>short</strong></td><td>3 days</td><td>Medium</td></tr>
+                  <tr><td><strong>long</strong></td><td>7 days</td><td>Lower</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3>Node Ownership & Preemption</h3>
+            <p>
+              Nodes are contributed by individual labs. Your jobs have highest priority on your own lab's nodes.
+              You can run on other labs' nodes, but their jobs may preempt (terminate) yours if resources are needed.
+              This is handled automatically by the Slurm scheduler.
+            </p>
+          </section>
+
+          <!-- Common commands -->
+          <section class="doc-section">
+            <h2 id="status">Checking Cluster Status</h2>
+            <p>Before submitting jobs, check what's running and what's available:</p>
+            <div class="code-block">
+              <span class="code-label">View active jobs (user, account, node, GPU, status)</span>
+              <pre>squeue -o "%u %a %N %b %t"</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">Detailed job info</span>
+              <pre>squeue -o "%.10i %.9P %.8j %.8u %.2t %.10M %.10l %.6D %.6C %.6m %R"</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">List nodes and their GPU types</span>
+              <pre>sinfo -o "%N %G"</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">Inspect a specific node</span>
+              <pre>scontrol show node cs-venus-17</pre>
+            </div>
+            <div class="callout callout-warn">
+              <span class="material-symbols-outlined">warning</span>
+              <div>
+                Do not run these commands in a tight loop (e.g., <code>watch -n1 squeue</code>). Each call triggers
+                an RPC to the Slurm controller; rapid polling can overload it and cause job failures cluster-wide.
+              </div>
+            </div>
+          </section>
+
+          <!-- Interactive jobs -->
+          <section class="doc-section">
+            <h2 id="interactive">Interactive Jobs</h2>
+            <p>Use <code>salloc</code> to get a shell on a compute node for debugging or short tasks.</p>
+            <div class="code-block">
+              <span class="code-label">Any GPU, 4 CPUs, 16 GB RAM</span>
+              <pre>salloc --gres=gpu:1 --cpus-per-task=4 --mem=16G</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">Two A40 GPUs on a specific node</span>
+              <pre>salloc --gres=gpu:a40:2 --cpus-per-task=8 --mem=16G -w cs-venus-07</pre>
+            </div>
+            <div class="callout callout-info">
+              <span class="material-symbols-outlined">lightbulb</span>
+              <div>Interactive jobs are limited to <strong>8 hours</strong>. For longer work, use batch jobs.</div>
+            </div>
+          </section>
+
+          <!-- Batch jobs -->
+          <section class="doc-section">
+            <h2 id="batch">Batch Jobs (sbatch)</h2>
+            <p>
+              For experiments and training runs, create a script with <code>#SBATCH</code> directives and submit it
+              with <code>sbatch</code>. The job runs in the background; output goes to a file.
+            </p>
+            <div class="code-block">
+              <span class="code-label">my_experiment.sh</span>
+              <pre>#!/bin/bash
+#SBATCH -J my_experiment         # Job name shown in squeue
+#SBATCH --gres=gpu:4             # Request 4 GPUs
+#SBATCH --time=0-03:00           # Max wall time: 3 hours
+#SBATCH --mem=32G                # CPU memory
+#SBATCH --cpus-per-task=4        # CPU threads
+#SBATCH --output=%N-%j.out       # Output file: hostname-jobid.out
+#SBATCH --nodelist=cs-venus-07   # Target a specific node (optional)
+
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate pytorch_env
+
+srun python main.py --batch-size 1024 --epochs 100</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">Submit and manage</span>
+              <pre># Submit the job
+sbatch my_experiment.sh
+
+# Watch output in real time
+tail -f cs-venus-07-12345.out
+
+# Cancel a job
+scancel &lt;job_id&gt;</pre>
+            </div>
+          </section>
+
+          <!-- Multi-GPU -->
+          <section class="doc-section">
+            <h2 id="multi-gpu">Multi-GPU & Distributed Training</h2>
+            <p>
+              For PyTorch <code>DistributedDataParallel</code> (DDP), you need one Slurm <strong>task</strong> per GPU.
+              Set <code>--ntasks-per-node</code> to match your GPU count and divide memory accordingly.
+            </p>
+            <div class="code-block">
+              <span class="code-label">DDP configuration</span>
+              <pre>#SBATCH --ntasks-per-node=4   # Must match --gres=gpu:4
+#SBATCH --gres=gpu:4
+#SBATCH --cpus-per-task=4     # CPUs per process
+#SBATCH --mem=128G            # Total = 128G / 4 = 32G per process</pre>
+            </div>
+            <div class="callout callout-danger">
+              <span class="material-symbols-outlined">warning</span>
+              <div>
+                <strong>Do not use <code>torch.nn.DataParallel</code></strong> &mdash; it is superseded by
+                <a href="https://pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html" target="_blank">DistributedDataParallel</a>.
+                Launching multiple processes from a single task can destabilize the node.
+              </div>
+            </div>
+            <p>
+              For PyTorch Lightning users, also check the
+              <a href="https://lightning.ai/docs/pytorch/stable/clouds/cluster_advanced.html" target="_blank">Lightning cluster guide</a>.
+            </p>
+          </section>
+
+          <!-- GPU selection -->
+          <section class="doc-section">
+            <h2 id="gpu-selection">GPU Type Selection</h2>
+            <p>
+              Specify the GPU type in the <code>--gres</code> argument. Common types on SOLAR include
+              <code>a40</code>, <code>a100</code>, <code>l40s</code>, <code>a5000</code>, <code>rtx_6000</code>,
+              and <code>2080ti</code>.
+            </p>
+            <div class="code-block">
+              <pre># Request two A100 GPUs
+salloc --gres=gpu:a100:2 --cpus-per-task=8 --mem=32G
+
+# List all available GPU types
+sinfo -o "%N %G"</pre>
+            </div>
+          </section>
+
+          <!-- Do's and Don'ts -->
+          <section class="doc-section">
+            <h2 id="rules">Important Rules</h2>
+            <ul>
+              <li><strong>Do not use <code>nohup</code></strong> to run scripts &mdash; use <code>sbatch</code>. Jobs without an assigned user may be terminated.</li>
+              <li><strong>Do not redefine</strong> the <code>SLURM_*</code> environment variables that Slurm sets.</li>
+              <li><strong>Do not poll Slurm in tight loops</strong> (e.g., <code>watch -n1 squeue</code>).</li>
+              <li><strong>Always specify <code>--mem</code></strong> explicitly. The default may change and break your jobs.</li>
+              <li>If <code>scancel</code> leaves a job in <code>CG</code> (completing) state for more than a few minutes, log out and back in.</li>
+            </ul>
+          </section>
+
+          <!-- Advanced examples -->
+          <section class="doc-section">
+            <h2 id="advanced">Advanced Examples</h2>
+            <p>Links to more advanced Slurm patterns:</p>
+            <ul>
+              <li><a href="https://github.com/skynet-examples/overcap" target="_blank" rel="noreferrer">Handling job preemption (interrupt &amp; resume)</a></li>
+              <li><a href="https://github.com/skynet-examples/ddp-slurm" target="_blank" rel="noreferrer">PyTorch DDP multi-node jobs</a></li>
+            </ul>
+          </section>
+
+          <footer class="page-footer">
+            <span>SOLAR Cluster Documentation &mdash; SFU CS</span>
+            <div class="prev-next">
+              <a href="./account-access.html"><span class="material-symbols-outlined">arrow_back</span> Account</a>
+              <a href="./nodes.html">Next: Nodes <span class="material-symbols-outlined">arrow_forward</span></a>
+            </div>
+          </footer>
+        </div>
+      </main>
+    </div>
+    <script src="../script.js"></script>
+  </body>
+</html>

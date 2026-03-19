@@ -1,0 +1,234 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CUDA & GPU Drivers | SOLAR Cluster Docs</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body data-page="cuda">
+    <header class="header">
+      <a class="header-brand" href="../index.html">
+        <div class="logo">S</div>
+        <div class="header-brand-text"><h1>SOLAR</h1><span>SFU CS HPC Cluster</span></div>
+      </a>
+      <nav>
+        <ul class="header-nav">
+          <li><a data-nav="home" href="../index.html">Home</a></li>
+          <li><a data-nav="intro" href="./introduction.html">Get Started</a></li>
+          <li><a data-nav="slurm" href="./slurm.html">Slurm</a></li>
+          <li><a data-nav="nodes" href="./nodes.html">Nodes</a></li>
+          <li><a data-nav="jupyter" href="./jupyter.html">Guides</a></li>
+          <li><a data-nav="faq" href="./faq.html">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-right">
+        <a class="header-link" href="https://sfu-solar.slack.com" target="_blank" rel="noreferrer">
+          <span class="material-symbols-outlined" style="font-size:16px">chat</span> Slack
+        </a>
+      </div>
+      <button class="mobile-toggle" aria-label="Menu">
+        <span class="material-symbols-outlined" style="font-size:26px">menu</span>
+      </button>
+    </header>
+
+    <div class="page-body">
+      <div class="sidebar-overlay"></div>
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Getting Started</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="intro" href="./introduction.html"><span class="material-symbols-outlined">info</span> Introduction</a></li>
+            <li><a data-nav="account" href="./account-access.html"><span class="material-symbols-outlined">key</span> Request Account</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Running Jobs</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="slurm" href="./slurm.html"><span class="material-symbols-outlined">play_circle</span> Slurm Guide</a></li>
+            <li><a data-nav="nodes" href="./nodes.html"><span class="material-symbols-outlined">dns</span> Nodes</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Environment</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Guides</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
+            <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Help</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="faq" href="./faq.html"><span class="material-symbols-outlined">help</span> FAQ</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-toc">
+          <div class="sidebar-heading">On this page</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div class="content-inner">
+          <nav class="breadcrumbs">
+            <a href="../index.html">Home</a> <span class="sep">›</span> CUDA & GPU Drivers
+          </nav>
+
+          <h1 class="page-title">CUDA & GPU Drivers</h1>
+          <p class="page-subtitle">
+            Understanding how CUDA versions, GPU drivers, and ML framework compatibility work on the cluster.
+          </p>
+
+          <section class="doc-section">
+            <h2 id="overview">How CUDA Works on SOLAR</h2>
+            <p>
+              CUDA is NVIDIA's parallel computing platform. There are two key components to understand:
+            </p>
+            <ul>
+              <li><strong>NVIDIA driver</strong> &mdash; installed system-wide on each node by admins. Determines the maximum CUDA version supported.</li>
+              <li><strong>CUDA toolkit</strong> &mdash; included in your conda/pip environment alongside PyTorch or TensorFlow. This is what your code actually uses.</li>
+            </ul>
+            <p>
+              The driver is backward-compatible: a newer driver supports older CUDA toolkit versions. You do
+              <strong>not</strong> need to match the driver CUDA version exactly &mdash; your toolkit version just
+              needs to be less than or equal to what the driver supports.
+            </p>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="check">Checking Versions</h2>
+            <p>Run these commands <strong>inside a Slurm allocation</strong> (not on the head node, which has no GPUs):</p>
+            <div class="code-block">
+              <span class="code-label">Check driver version and max supported CUDA</span>
+              <pre>nvidia-smi</pre>
+            </div>
+            <p>
+              The top-right of the <code>nvidia-smi</code> output shows the driver version and the maximum
+              CUDA version it supports (e.g., "CUDA Version: 12.2").
+            </p>
+            <div class="code-block">
+              <span class="code-label">Check your PyTorch CUDA version</span>
+              <pre>python -c "import torch; print('CUDA:', torch.version.cuda); print('Available:', torch.cuda.is_available()); print('Device:', torch.cuda.get_device_name(0))"</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">Check CUDA toolkit version (if installed)</span>
+              <pre>nvcc --version</pre>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="compatibility">Framework Compatibility</h2>
+            <p>
+              When installing PyTorch or TensorFlow, choose a CUDA version that is supported by the node's
+              driver. For most SOLAR nodes, CUDA 11.8 and 12.x work well.
+            </p>
+
+            <h3>PyTorch</h3>
+            <div class="code-block">
+              <span class="code-label">Install with CUDA 12.1 (recommended)</span>
+              <pre>conda install pytorch torchvision torchaudio pytorch-cuda=12.1 -c pytorch -c nvidia</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">Install with CUDA 11.8 (older nodes)</span>
+              <pre>conda install pytorch torchvision torchaudio pytorch-cuda=11.8 -c pytorch -c nvidia</pre>
+            </div>
+
+            <h3>TensorFlow</h3>
+            <div class="code-block">
+              <pre>pip install tensorflow[and-cuda]</pre>
+            </div>
+
+            <div class="callout callout-info">
+              <span class="material-symbols-outlined">lightbulb</span>
+              <div>
+                Check the official compatibility matrices before installing:
+                <ul style="margin:6px 0 0;padding-left:18px">
+                  <li><a href="https://pytorch.org/get-started/previous-versions/" target="_blank" rel="noreferrer">PyTorch version matrix</a></li>
+                  <li><a href="https://www.tensorflow.org/install/source#gpu" target="_blank" rel="noreferrer">TensorFlow GPU support table</a></li>
+                </ul>
+              </div>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="gpu-architectures">GPU Architectures on SOLAR</h2>
+            <p>
+              Different GPU models support different CUDA compute capabilities. This affects which operations
+              are available and performance characteristics:
+            </p>
+            <div class="table-wrap">
+              <table style="min-width:500px">
+                <thead><tr><th>GPU</th><th>Architecture</th><th>Compute Capability</th><th>Key Features</th></tr></thead>
+                <tbody>
+                  <tr><td>RTX 2080 Ti</td><td>Turing</td><td>7.5</td><td>Tensor cores, FP16</td></tr>
+                  <tr><td>Quadro RTX 6000</td><td>Turing</td><td>7.5</td><td>24 GB VRAM, ECC</td></tr>
+                  <tr><td>RTX A5000</td><td>Ampere</td><td>8.6</td><td>24 GB VRAM, TF32</td></tr>
+                  <tr><td>A40</td><td>Ampere</td><td>8.6</td><td>48 GB VRAM, TF32</td></tr>
+                  <tr><td>RTX A6000</td><td>Ampere</td><td>8.6</td><td>48 GB VRAM, ECC</td></tr>
+                  <tr><td>A100</td><td>Ampere</td><td>8.0</td><td>80 GB VRAM, NVLink, BF16, TF32</td></tr>
+                  <tr><td>L40S</td><td>Ada Lovelace</td><td>8.9</td><td>48 GB VRAM, FP8, TF32</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="mixed-precision">Mixed Precision Training</h2>
+            <p>
+              All GPUs on SOLAR support mixed precision (FP16/BF16) training, which can significantly speed
+              up training and reduce memory usage:
+            </p>
+            <div class="code-block">
+              <span class="code-label">PyTorch automatic mixed precision</span>
+              <pre>from torch.cuda.amp import autocast, GradScaler
+
+scaler = GradScaler()
+for data, target in dataloader:
+    with autocast():
+        output = model(data)
+        loss = criterion(output, target)
+    scaler.scale(loss).backward()
+    scaler.step(optimizer)
+    scaler.update()</pre>
+            </div>
+            <div class="callout callout-success">
+              <span class="material-symbols-outlined">tips_and_updates</span>
+              <div>
+                A100 and L40S GPUs support <strong>BF16</strong> natively, which avoids the need for loss
+                scaling. Use <code>torch.bfloat16</code> on these GPUs for simpler mixed precision training.
+              </div>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="troubleshooting">Troubleshooting</h2>
+            <ul>
+              <li><strong><code>CUDA error: no kernel image available</code></strong> &mdash; your PyTorch was compiled for a different compute capability. Reinstall with the correct CUDA version.</li>
+              <li><strong><code>nvidia-smi</code> shows no GPUs</strong> &mdash; you're on the head node or don't have a Slurm GPU allocation. Request GPUs with <code>--gres=gpu:1</code>.</li>
+              <li><strong><code>torch.cuda.is_available()</code> returns False</strong> &mdash; either no GPU allocation, or PyTorch was installed without CUDA support. Reinstall with <code>pytorch-cuda=12.1</code>.</li>
+              <li><strong>CUDA out of memory</strong> &mdash; reduce batch size, enable gradient checkpointing, or use mixed precision. Check actual VRAM with <code>nvidia-smi</code>.</li>
+            </ul>
+          </section>
+
+          <footer class="page-footer">
+            <span>SOLAR Cluster Documentation &mdash; SFU CS</span>
+            <div class="prev-next">
+              <a href="./storage-software.html"><span class="material-symbols-outlined">arrow_back</span> Storage & Software</a>
+              <a href="./jupyter.html">Next: Jupyter Notebooks <span class="material-symbols-outlined">arrow_forward</span></a>
+            </div>
+          </footer>
+        </div>
+      </main>
+    </div>
+    <script src="../script.js"></script>
+  </body>
+</html>

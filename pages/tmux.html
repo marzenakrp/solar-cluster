@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>tmux & Screen | SOLAR Cluster Docs</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body data-page="tmux">
+    <header class="header">
+      <a class="header-brand" href="../index.html">
+        <div class="logo">S</div>
+        <div class="header-brand-text"><h1>SOLAR</h1><span>SFU CS HPC Cluster</span></div>
+      </a>
+      <nav>
+        <ul class="header-nav">
+          <li><a data-nav="home" href="../index.html">Home</a></li>
+          <li><a data-nav="intro" href="./introduction.html">Get Started</a></li>
+          <li><a data-nav="slurm" href="./slurm.html">Slurm</a></li>
+          <li><a data-nav="nodes" href="./nodes.html">Nodes</a></li>
+          <li><a data-nav="jupyter" href="./jupyter.html">Guides</a></li>
+          <li><a data-nav="faq" href="./faq.html">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-right">
+        <a class="header-link" href="https://sfu-solar.slack.com" target="_blank" rel="noreferrer">
+          <span class="material-symbols-outlined" style="font-size:16px">chat</span> Slack
+        </a>
+      </div>
+      <button class="mobile-toggle" aria-label="Menu">
+        <span class="material-symbols-outlined" style="font-size:26px">menu</span>
+      </button>
+    </header>
+
+    <div class="page-body">
+      <div class="sidebar-overlay"></div>
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Getting Started</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="intro" href="./introduction.html"><span class="material-symbols-outlined">info</span> Introduction</a></li>
+            <li><a data-nav="account" href="./account-access.html"><span class="material-symbols-outlined">key</span> Request Account</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Running Jobs</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="slurm" href="./slurm.html"><span class="material-symbols-outlined">play_circle</span> Slurm Guide</a></li>
+            <li><a data-nav="nodes" href="./nodes.html"><span class="material-symbols-outlined">dns</span> Nodes</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Environment</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Guides</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
+            <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Help</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="faq" href="./faq.html"><span class="material-symbols-outlined">help</span> FAQ</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-toc">
+          <div class="sidebar-heading">On this page</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div class="content-inner">
+          <nav class="breadcrumbs">
+            <a href="../index.html">Home</a> <span class="sep">›</span> <a href="./jupyter.html">Guides</a> <span class="sep">›</span> tmux & Screen
+          </nav>
+
+          <h1 class="page-title">tmux & Screen</h1>
+          <p class="page-subtitle">
+            Terminal multiplexers let you keep sessions alive on the head node even when you disconnect.
+            This is essential for managing long-running Slurm jobs and monitoring output.
+          </p>
+
+          <section class="doc-section">
+            <h2 id="why">Why Use a Multiplexer?</h2>
+            <p>
+              When you SSH into the cluster, your session ends if you close the terminal, lose WiFi, or your
+              laptop goes to sleep. A terminal multiplexer creates persistent sessions that survive disconnection.
+              When you reconnect, you can reattach to exactly where you left off.
+            </p>
+            <p>Common use cases on SOLAR:</p>
+            <ul>
+              <li>Monitoring <code>squeue</code> or <code>tail -f</code> on job output files.</li>
+              <li>Keeping an interactive Slurm allocation alive while you disconnect.</li>
+              <li>Running multiple terminal panes side-by-side (editor, logs, commands).</li>
+            </ul>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="tmux-basics">tmux Basics</h2>
+            <p><code>tmux</code> is the recommended multiplexer. All commands start with the prefix <kbd>Ctrl+b</kbd>, followed by a key.</p>
+
+            <h3>Session Management</h3>
+            <div class="code-block">
+              <pre># Start a new named session
+tmux new -s work
+
+# Detach from session (keeps it running)
+# Press: Ctrl+b, then d
+
+# List active sessions
+tmux ls
+
+# Reattach to a session
+tmux attach -t work
+
+# Kill a session
+tmux kill-session -t work</pre>
+            </div>
+
+            <h3>Windows and Panes</h3>
+            <div class="table-wrap">
+              <table style="min-width:450px">
+                <thead><tr><th>Action</th><th>Shortcut</th></tr></thead>
+                <tbody>
+                  <tr><td>New window</td><td><kbd>Ctrl+b</kbd>, <kbd>c</kbd></td></tr>
+                  <tr><td>Next window</td><td><kbd>Ctrl+b</kbd>, <kbd>n</kbd></td></tr>
+                  <tr><td>Previous window</td><td><kbd>Ctrl+b</kbd>, <kbd>p</kbd></td></tr>
+                  <tr><td>Split pane horizontally</td><td><kbd>Ctrl+b</kbd>, <kbd>"</kbd></td></tr>
+                  <tr><td>Split pane vertically</td><td><kbd>Ctrl+b</kbd>, <kbd>%</kbd></td></tr>
+                  <tr><td>Switch pane</td><td><kbd>Ctrl+b</kbd>, arrow key</td></tr>
+                  <tr><td>Close pane</td><td><kbd>Ctrl+d</kbd> or type <code>exit</code></td></tr>
+                  <tr><td>Scroll mode</td><td><kbd>Ctrl+b</kbd>, <kbd>[</kbd> (press <kbd>q</kbd> to exit)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="workflow">Recommended Workflow</h2>
+            <p>A typical tmux workflow on SOLAR:</p>
+            <div class="code-block">
+              <pre># 1. SSH into the head node
+ssh -p24 &lt;id&gt;@solar.cs.sfu.ca
+
+# 2. Start (or reattach to) a tmux session
+tmux new -s research   # or: tmux attach -t research
+
+# 3. Submit a batch job
+sbatch my_experiment.sh
+
+# 4. Monitor the output
+tail -f cs-venus-07-12345.out
+
+# 5. Detach and disconnect safely
+# Press Ctrl+b, then d
+# You can now close your terminal / shut your laptop
+
+# 6. Later, reconnect and reattach
+ssh -p24 &lt;id&gt;@solar.cs.sfu.ca
+tmux attach -t research
+# Everything is exactly where you left it</pre>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="screen">GNU Screen (Alternative)</h2>
+            <p>If you prefer <code>screen</code>, the core commands are:</p>
+            <div class="code-block">
+              <pre># Start a named session
+screen -S work
+
+# Detach
+# Press: Ctrl+a, then d
+
+# List sessions
+screen -ls
+
+# Reattach
+screen -r work</pre>
+            </div>
+            <p>
+              <code>tmux</code> is generally preferred for its better pane management and scripting support,
+              but both tools accomplish the same core goal of persistent sessions.
+            </p>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="tips">Tips</h2>
+            <ul>
+              <li>Name your sessions descriptively (e.g., <code>tmux new -s nlp-training</code>) so you can easily find them later.</li>
+              <li>Use split panes to monitor job output in one pane while working in another.</li>
+              <li>To scroll through output in tmux, press <kbd>Ctrl+b</kbd>, <kbd>[</kbd>, then use arrow keys or Page Up/Down. Press <kbd>q</kbd> to exit scroll mode.</li>
+              <li>If tmux isn't installed on a compute node, remember it's available on the head node where you submit jobs.</li>
+            </ul>
+          </section>
+
+          <footer class="page-footer">
+            <span>SOLAR Cluster Documentation &mdash; SFU CS</span>
+            <div class="prev-next">
+              <a href="./vscode.html"><span class="material-symbols-outlined">arrow_back</span> VSCode Remote</a>
+              <a href="./cheatsheet.html">Next: Quick Reference <span class="material-symbols-outlined">arrow_forward</span></a>
+            </div>
+          </footer>
+        </div>
+      </main>
+    </div>
+    <script src="../script.js"></script>
+  </body>
+</html>

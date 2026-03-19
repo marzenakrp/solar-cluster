@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Introduction | SOLAR Cluster Docs</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body data-page="intro">
+    <header class="header">
+      <a class="header-brand" href="../index.html">
+        <div class="logo">S</div>
+        <div class="header-brand-text"><h1>SOLAR</h1><span>SFU CS HPC Cluster</span></div>
+      </a>
+      <nav>
+        <ul class="header-nav">
+          <li><a data-nav="home" href="../index.html">Home</a></li>
+          <li><a data-nav="intro" href="./introduction.html">Get Started</a></li>
+          <li><a data-nav="slurm" href="./slurm.html">Slurm</a></li>
+          <li><a data-nav="nodes" href="./nodes.html">Nodes</a></li>
+          <li><a data-nav="jupyter" href="./jupyter.html">Guides</a></li>
+          <li><a data-nav="faq" href="./faq.html">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-right">
+        <a class="header-link" href="https://sfu-solar.slack.com" target="_blank" rel="noreferrer">
+          <span class="material-symbols-outlined" style="font-size:16px">chat</span> Slack
+        </a>
+      </div>
+      <button class="mobile-toggle" aria-label="Menu">
+        <span class="material-symbols-outlined" style="font-size:26px">menu</span>
+      </button>
+    </header>
+
+    <div class="page-body">
+      <div class="sidebar-overlay"></div>
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Getting Started</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="intro" href="./introduction.html"><span class="material-symbols-outlined">info</span> Introduction</a></li>
+            <li><a data-nav="account" href="./account-access.html"><span class="material-symbols-outlined">key</span> Request Account</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Running Jobs</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="slurm" href="./slurm.html"><span class="material-symbols-outlined">play_circle</span> Slurm Guide</a></li>
+            <li><a data-nav="nodes" href="./nodes.html"><span class="material-symbols-outlined">dns</span> Nodes</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Environment</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Guides</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
+            <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Help</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="faq" href="./faq.html"><span class="material-symbols-outlined">help</span> FAQ</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-toc">
+          <div class="sidebar-heading">On this page</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div class="content-inner">
+          <nav class="breadcrumbs">
+            <a href="../index.html">Home</a> <span class="sep">›</span> Introduction
+          </nav>
+
+          <h1 class="page-title">Cluster Introduction</h1>
+          <p class="page-subtitle">
+            SOLAR is the shared GPU/CPU compute cluster operated by SFU's School of Computing Science.
+            All compute jobs are managed through the Slurm scheduler across a pool of contributed nodes.
+          </p>
+
+          <section class="doc-section">
+            <h2 id="overview">Overview</h2>
+            <p>
+              The SOLAR cluster provides shared access to high-performance compute resources for research labs
+              in SFU CS. Nodes are contributed by individual labs, and all scheduling is done through
+              <strong>Slurm</strong>. The cluster currently has <strong>111 GPUs</strong> across
+              <strong>20 nodes</strong> with <strong>904 CPU cores</strong>.
+            </p>
+            <p>The two infrastructure machines are:</p>
+            <ul>
+              <li><strong>solar.cs.sfu.ca</strong> &mdash; login (head) node and Slurm controller.</li>
+              <li><strong>saturn.cs.sfu.ca</strong> &mdash; file server with 24 cores, 256 GB RAM, and 235 TB storage.</li>
+            </ul>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="workflow">Basic Workflow</h2>
+            <ol>
+              <li>SSH into the head node on port 24.</li>
+              <li>Prepare your code and environment (conda, venv, etc.).</li>
+              <li>Submit an interactive (<code>salloc</code>) or batch (<code>sbatch</code>) job through Slurm.</li>
+              <li>Monitor output with <code>squeue</code>, <code>tail -f</code>, or SSH into the allocated node.</li>
+              <li>Retrieve results from the working directory or project storage.</li>
+            </ol>
+            <div class="code-block">
+              <pre>ssh -p24 &lt;computingid&gt;@solar.cs.sfu.ca</pre>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="head-node">Head Node Rules</h2>
+            <div class="callout callout-danger">
+              <span class="material-symbols-outlined">warning</span>
+              <div>
+                The head node is shared by everyone. Do <strong>not</strong> run resource-intensive processes
+                on it &mdash; this includes GPU workloads, heavy CPU usage, and high I/O operations.
+              </div>
+            </div>
+            <p><strong>Allowed on the head node:</strong></p>
+            <ul>
+              <li>Editing files, managing environments, git operations.</li>
+              <li>Starting <code>tmux</code> / <code>screen</code> sessions.</li>
+              <li>Submitting and monitoring Slurm jobs.</li>
+              <li>Launching Jupyter notebooks through Slurm allocations.</li>
+            </ul>
+            <p><strong>Not allowed:</strong></p>
+            <ul>
+              <li>Running GPU-accelerated code directly.</li>
+              <li>CPU-intensive training or data preprocessing.</li>
+              <li>Large file I/O operations that saturate disk.</li>
+            </ul>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="ssh-nodes">SSH to Compute Nodes</h2>
+            <p>
+              Since November 2025, users can SSH into compute nodes that have been allocated to them through Slurm.
+              The SSH session is managed by Slurm and will be terminated when the allocation expires.
+            </p>
+            <div class="code-block">
+              <span class="code-label">Step 1: Request allocation</span>
+              <pre>salloc --gres=gpu:a40:2 --cpus-per-task=8 --mem=16G -w cs-venus-07</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">Step 2: SSH to allocated node</span>
+              <pre>ssh cs-venus-07 -p24</pre>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="etiquette">Cluster Etiquette</h2>
+            <ul>
+              <li>Respect shared resources &mdash; avoid hoarding GPUs with low utilization.</li>
+              <li>Use interactive sessions for debugging and short operations only; submit experiments with <code>sbatch</code>.</li>
+              <li>Clean up local scratch space after experiments complete.</li>
+              <li>Use <code>rsync</code> for file transfers (lighter on the servers than <code>scp</code>).</li>
+              <li>Ask for help in the <code>#solar-users</code> Slack channel.</li>
+            </ul>
+          </section>
+
+          <footer class="page-footer">
+            <span>SOLAR Cluster Documentation &mdash; SFU CS</span>
+            <div class="prev-next">
+              <a href="./account-access.html">Next: Request Account <span class="material-symbols-outlined">arrow_forward</span></a>
+            </div>
+          </footer>
+        </div>
+      </main>
+    </div>
+    <script src="../script.js"></script>
+  </body>
+</html>

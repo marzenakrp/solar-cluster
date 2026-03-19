@@ -1,0 +1,173 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SOLAR Cluster | SFU CS HPC Documentation</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body data-page="home">
+    <!-- Header -->
+    <header class="header">
+      <a class="header-brand" href="./index.html">
+        <div class="logo">S</div>
+        <div class="header-brand-text">
+          <h1>SOLAR</h1>
+          <span>SFU CS HPC Cluster</span>
+        </div>
+      </a>
+      <nav>
+        <ul class="header-nav">
+          <li><a data-nav="home" href="./index.html">Home</a></li>
+          <li><a data-nav="intro" href="./pages/introduction.html">Get Started</a></li>
+          <li><a data-nav="slurm" href="./pages/slurm.html">Slurm</a></li>
+          <li><a data-nav="nodes" href="./pages/nodes.html">Nodes</a></li>
+          <li><a data-nav="jupyter" href="./pages/jupyter.html">Guides</a></li>
+          <li><a data-nav="faq" href="./pages/faq.html">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-right">
+        <a class="header-link" href="https://sfu-solar.slack.com" target="_blank" rel="noreferrer">
+          <span class="material-symbols-outlined" style="font-size:16px">chat</span> Slack
+        </a>
+      </div>
+      <button class="mobile-toggle" aria-label="Menu">
+        <span class="material-symbols-outlined" style="font-size:26px">menu</span>
+      </button>
+    </header>
+
+    <!-- Body (home has no sidebar) -->
+    <div class="page-body home-layout">
+      <main class="content">
+        <div class="content-inner" style="max-width:1000px">
+
+          <!-- Hero -->
+          <section class="hero-banner">
+            <h2>Welcome to SOLAR</h2>
+            <p>
+              The student-friendly documentation for the SFU CS Solar high-performance computing cluster.
+              Everything you need to get started, run GPU jobs with Slurm, and follow best practices.
+            </p>
+            <div class="hero-chips">
+              <span class="chip"><span class="material-symbols-outlined" style="font-size:16px">terminal</span> <code>ssh -p24 solar.cs.sfu.ca</code></span>
+              <span class="chip"><span class="material-symbols-outlined" style="font-size:16px">schedule</span> Slurm scheduler</span>
+              <span class="chip"><span class="material-symbols-outlined" style="font-size:16px">memory</span> 111 GPUs across 20 nodes</span>
+              <span class="chip"><span class="material-symbols-outlined" style="font-size:16px">timer</span> Max wall time: 7 days</span>
+            </div>
+          </section>
+
+          <!-- Getting started cards -->
+          <p class="cards-heading">Getting Started</p>
+          <div class="cards-grid">
+            <a class="doc-card" href="./pages/introduction.html">
+              <div class="card-icon blue"><span class="material-symbols-outlined">info</span></div>
+              <h3>Introduction</h3>
+              <p>Learn about the cluster architecture, head node expectations, and the basic workflow for running jobs.</p>
+              <span class="card-link">Read introduction <span class="material-symbols-outlined">arrow_forward</span></span>
+            </a>
+
+            <a class="doc-card" href="./pages/account-access.html">
+              <div class="card-icon green"><span class="material-symbols-outlined">key</span></div>
+              <h3>Request Account</h3>
+              <p>Step-by-step checklist for getting access: SFU credentials, Slack, lab admin, and first login.</p>
+              <span class="card-link">Set up account <span class="material-symbols-outlined">arrow_forward</span></span>
+            </a>
+
+            <a class="doc-card" href="./pages/slurm.html">
+              <div class="card-icon red"><span class="material-symbols-outlined">play_circle</span></div>
+              <h3>Slurm Guide</h3>
+              <p>Everything about Slurm: concepts, interactive jobs, batch scripts, multi-GPU, partitions, and examples.</p>
+              <span class="card-link">Go to Slurm guide <span class="material-symbols-outlined">arrow_forward</span></span>
+            </a>
+
+            <a class="doc-card" href="./pages/nodes.html">
+              <div class="card-icon amber"><span class="material-symbols-outlined">dns</span></div>
+              <h3>Cluster Nodes</h3>
+              <p>Browse the full hardware inventory with GPUs, RAM, and ownership. Search and filter interactively.</p>
+              <span class="card-link">Explore nodes <span class="material-symbols-outlined">arrow_forward</span></span>
+            </a>
+
+            <a class="doc-card" href="./pages/storage-software.html">
+              <div class="card-icon purple"><span class="material-symbols-outlined">folder</span></div>
+              <h3>Storage & Software</h3>
+              <p>Storage locations, quota rules, data transfer best practices, and setting up Python environments.</p>
+              <span class="card-link">View storage docs <span class="material-symbols-outlined">arrow_forward</span></span>
+            </a>
+
+            <a class="doc-card" href="./pages/faq.html">
+              <div class="card-icon slate"><span class="material-symbols-outlined">help</span></div>
+              <h3>FAQ & Troubleshooting</h3>
+              <p>Answers to common questions: out-of-memory errors, cancelled jobs, data management, and more.</p>
+              <span class="card-link">Read FAQ <span class="material-symbols-outlined">arrow_forward</span></span>
+            </a>
+          </div>
+
+          <!-- Guides & Tools cards -->
+          <p class="cards-heading">Guides & Tools</p>
+          <div class="cards-grid">
+            <a class="doc-card" href="./pages/jupyter.html">
+              <div class="card-icon amber"><span class="material-symbols-outlined">dashboard</span></div>
+              <h3>Jupyter Notebooks</h3>
+              <p>Run Jupyter Lab on a GPU node and access it from your browser through an SSH tunnel.</p>
+              <span class="card-link">Open guide <span class="material-symbols-outlined">arrow_forward</span></span>
+            </a>
+
+            <a class="doc-card" href="./pages/vscode.html">
+              <div class="card-icon blue"><span class="material-symbols-outlined">code</span></div>
+              <h3>VSCode Remote SSH</h3>
+              <p>Connect VSCode to the cluster with the correct SSH config for port 24 and compute nodes.</p>
+              <span class="card-link">Open guide <span class="material-symbols-outlined">arrow_forward</span></span>
+            </a>
+
+            <a class="doc-card" href="./pages/cuda.html">
+              <div class="card-icon green"><span class="material-symbols-outlined">memory</span></div>
+              <h3>CUDA & GPU Drivers</h3>
+              <p>GPU architectures, CUDA versions, mixed precision training, and framework compatibility.</p>
+              <span class="card-link">Open guide <span class="material-symbols-outlined">arrow_forward</span></span>
+            </a>
+
+            <a class="doc-card" href="./pages/tmux.html">
+              <div class="card-icon purple"><span class="material-symbols-outlined">terminal</span></div>
+              <h3>tmux & Screen</h3>
+              <p>Keep sessions alive across disconnections. Essential shortcuts and workflow patterns.</p>
+              <span class="card-link">Open guide <span class="material-symbols-outlined">arrow_forward</span></span>
+            </a>
+
+            <a class="doc-card" href="./pages/cheatsheet.html">
+              <div class="card-icon red"><span class="material-symbols-outlined">description</span></div>
+              <h3>Quick Reference</h3>
+              <p>A one-page cheat sheet of the most common commands, templates, and paths.</p>
+              <span class="card-link">Open cheat sheet <span class="material-symbols-outlined">arrow_forward</span></span>
+            </a>
+
+            <a class="doc-card" href="./pages/storage-software.html">
+              <div class="card-icon slate"><span class="material-symbols-outlined">folder</span></div>
+              <h3>Storage & Software</h3>
+              <p>Storage paths, quotas, data transfer, and conda environment setup instructions.</p>
+              <span class="card-link">View storage docs <span class="material-symbols-outlined">arrow_forward</span></span>
+            </a>
+          </div>
+
+          <!-- Quick reference -->
+          <div class="quick-ref">
+            <h3><span class="material-symbols-outlined" style="font-size:20px;color:var(--c-danger)">warning</span> Important Cluster Rules</h3>
+            <ul>
+              <li>Use Slurm for <strong>all</strong> GPU/CPU jobs. Never run long training on the login node.</li>
+              <li>Use interactive sessions (<code>salloc</code>) only for debugging and short tasks.</li>
+              <li>Do not download large datasets into your home directory (30 GB quota).</li>
+              <li>Avoid tight-loop polling of Slurm commands (<code>squeue</code>, <code>sinfo</code>, etc.).</li>
+              <li>Jobs with persistently low GPU utilization may be terminated without notice.</li>
+              <li>Do not use <code>nohup</code> to run jobs; always use <code>sbatch</code> or <code>salloc</code>.</li>
+            </ul>
+          </div>
+
+          <footer class="page-footer">
+            <span>SOLAR Cluster Documentation &mdash; Simon Fraser University, School of Computing Science</span>
+          </footer>
+        </div>
+      </main>
+    </div>
+
+    <script src="./script.js"></script>
+  </body>
+</html>

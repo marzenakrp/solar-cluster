@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Storage & Software | SOLAR Cluster Docs</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body data-page="storage">
+    <header class="header">
+      <a class="header-brand" href="../index.html">
+        <div class="logo">S</div>
+        <div class="header-brand-text"><h1>SOLAR</h1><span>SFU CS HPC Cluster</span></div>
+      </a>
+      <nav>
+        <ul class="header-nav">
+          <li><a data-nav="home" href="../index.html">Home</a></li>
+          <li><a data-nav="intro" href="./introduction.html">Get Started</a></li>
+          <li><a data-nav="slurm" href="./slurm.html">Slurm</a></li>
+          <li><a data-nav="nodes" href="./nodes.html">Nodes</a></li>
+          <li><a data-nav="jupyter" href="./jupyter.html">Guides</a></li>
+          <li><a data-nav="faq" href="./faq.html">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-right">
+        <a class="header-link" href="https://sfu-solar.slack.com" target="_blank" rel="noreferrer">
+          <span class="material-symbols-outlined" style="font-size:16px">chat</span> Slack
+        </a>
+      </div>
+      <button class="mobile-toggle" aria-label="Menu">
+        <span class="material-symbols-outlined" style="font-size:26px">menu</span>
+      </button>
+    </header>
+
+    <div class="page-body">
+      <div class="sidebar-overlay"></div>
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Getting Started</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="intro" href="./introduction.html"><span class="material-symbols-outlined">info</span> Introduction</a></li>
+            <li><a data-nav="account" href="./account-access.html"><span class="material-symbols-outlined">key</span> Request Account</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Running Jobs</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="slurm" href="./slurm.html"><span class="material-symbols-outlined">play_circle</span> Slurm Guide</a></li>
+            <li><a data-nav="nodes" href="./nodes.html"><span class="material-symbols-outlined">dns</span> Nodes</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Environment</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Guides</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
+            <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Help</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="faq" href="./faq.html"><span class="material-symbols-outlined">help</span> FAQ</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-toc">
+          <div class="sidebar-heading">On this page</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div class="content-inner">
+          <nav class="breadcrumbs">
+            <a href="../index.html">Home</a> <span class="sep">›</span> Storage & Software
+          </nav>
+
+          <h1 class="page-title">Storage & Software</h1>
+          <p class="page-subtitle">
+            Choose the correct storage target for your use case, and maintain your own software environments
+            for reproducibility and portability.
+          </p>
+
+          <section class="doc-section">
+            <h2 id="storage">Storage Locations</h2>
+            <div class="table-wrap">
+              <table style="min-width:650px">
+                <thead>
+                  <tr><th>Path</th><th>Purpose</th><th>Scope</th><th>Notes</th></tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>/home/&lt;username&gt;</code></td>
+                    <td>Code, configs, small files</td>
+                    <td>Per-node (separate on each node)</td>
+                    <td>30 GB quota</td>
+                  </tr>
+                  <tr>
+                    <td><code>/project/&lt;lab_name&gt;</code></td>
+                    <td>Shared lab data, models</td>
+                    <td>Cluster-wide (NFS)</td>
+                    <td>Read/write for lab members</td>
+                  </tr>
+                  <tr>
+                    <td><code>/project/datasets</code></td>
+                    <td>Shared datasets</td>
+                    <td>Cluster-wide (NFS)</td>
+                    <td>Read-only; admins move datasets here</td>
+                  </tr>
+                  <tr>
+                    <td><code>/localscratch/&lt;username&gt;</code></td>
+                    <td>Active experiment data</td>
+                    <td>Node-local SSD</td>
+                    <td>Fast I/O; clean up after use</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout callout-danger">
+              <span class="material-symbols-outlined">warning</span>
+              <div>
+                <strong>Do not download datasets into your home directory.</strong>
+                Check <code>/project/datasets</code> first. If a dataset isn't there, download to
+                <code>/project/&lt;lab_name&gt;/</code> and ask an admin to move it to the shared datasets folder.
+              </div>
+            </div>
+
+            <div class="callout callout-info">
+              <span class="material-symbols-outlined">lightbulb</span>
+              <div>
+                For I/O-heavy workloads (image datasets, frequent small reads), copy data to
+                <code>/localscratch/&lt;username&gt;/</code> on the target node. Local SSD is significantly
+                faster than NFS. Remember to clean up afterwards.
+              </div>
+            </div>
+
+            <h3>NFS Group Access</h3>
+            <p>
+              If <code>/project/&lt;lab_name&gt;</code> isn't accessible even though <code>groups</code> shows
+              correct membership, run <code>newgrp &lt;group&gt;</code> to work around the NFS 16-group limit.
+            </p>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="transfer">File Transfers</h2>
+            <p>
+              Use <code>rsync</code> instead of <code>scp</code>. It's faster, resumable, and puts less load on
+              the servers.
+            </p>
+            <div class="code-block">
+              <span class="code-label">Upload to cluster</span>
+              <pre>rsync -azh --info=progress2 ./local_data/ &lt;id&gt;@solar.cs.sfu.ca:/project/&lt;lab&gt;/data/</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">Download from cluster</span>
+              <pre>rsync -azh --info=progress2 &lt;id&gt;@solar.cs.sfu.ca:/project/&lt;lab&gt;/results/ ./results/</pre>
+            </div>
+            <p>
+              For transfers from Compute Canada (Cedar), you can also use
+              <a href="https://www.globus.org/" target="_blank" rel="noreferrer">Globus</a>.
+            </p>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="software">Software & Environments</h2>
+            <p>
+              SOLAR does not maintain central installs of ML frameworks. Install your own versions in a
+              conda or virtualenv environment. This gives you full control over versions and dependencies.
+            </p>
+
+            <h3>Miniconda Setup</h3>
+            <div class="code-block">
+              <span class="code-label">Install miniconda and create a PyTorch environment</span>
+              <pre>wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+bash Miniconda3-latest-Linux-x86_64.sh
+source ~/miniconda3/etc/profile.d/conda.sh
+conda create -n pytorch_env python=3.10
+conda activate pytorch_env
+conda install pytorch torchvision torchaudio pytorch-cuda=12.1 -c pytorch -c nvidia
+python -c 'import torch; print("CUDA available:", torch.cuda.is_available())'</pre>
+            </div>
+
+            <h3>Cross-Node Portability</h3>
+            <p>
+              Once your environment works on one node, package it with
+              <a href="https://conda.github.io/conda-pack/" target="_blank" rel="noreferrer">conda-pack</a>
+              so it can be extracted and activated on any node without reinstallation:
+            </p>
+            <div class="code-block">
+              <pre># Pack the environment
+conda pack -n pytorch_env -o pytorch_env.tar.gz
+
+# On target node (in sbatch script):
+mkdir -p /localscratch/$USER/pytorch_env
+tar -xzf pytorch_env.tar.gz -C /localscratch/$USER/pytorch_env
+source /localscratch/$USER/pytorch_env/bin/activate</pre>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="backups">Backups</h2>
+            <div class="callout callout-warn">
+              <span class="material-symbols-outlined">warning</span>
+              <div>
+                <strong>There are currently no backups</strong> for any storage on the cluster. Make your own
+                backups of critical code and data (e.g., push code to Git, copy important results off-cluster).
+              </div>
+            </div>
+          </section>
+
+          <footer class="page-footer">
+            <span>SOLAR Cluster Documentation &mdash; SFU CS</span>
+            <div class="prev-next">
+              <a href="./nodes.html"><span class="material-symbols-outlined">arrow_back</span> Nodes</a>
+              <a href="./cuda.html">Next: CUDA & Drivers <span class="material-symbols-outlined">arrow_forward</span></a>
+            </div>
+          </footer>
+        </div>
+      </main>
+    </div>
+    <script src="../script.js"></script>
+  </body>
+</html>

@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FAQ & Troubleshooting | SOLAR Cluster Docs</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body data-page="faq">
+    <header class="header">
+      <a class="header-brand" href="../index.html">
+        <div class="logo">S</div>
+        <div class="header-brand-text"><h1>SOLAR</h1><span>SFU CS HPC Cluster</span></div>
+      </a>
+      <nav>
+        <ul class="header-nav">
+          <li><a data-nav="home" href="../index.html">Home</a></li>
+          <li><a data-nav="intro" href="./introduction.html">Get Started</a></li>
+          <li><a data-nav="slurm" href="./slurm.html">Slurm</a></li>
+          <li><a data-nav="nodes" href="./nodes.html">Nodes</a></li>
+          <li><a data-nav="jupyter" href="./jupyter.html">Guides</a></li>
+          <li><a data-nav="faq" href="./faq.html">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-right">
+        <a class="header-link" href="https://sfu-solar.slack.com" target="_blank" rel="noreferrer">
+          <span class="material-symbols-outlined" style="font-size:16px">chat</span> Slack
+        </a>
+      </div>
+      <button class="mobile-toggle" aria-label="Menu">
+        <span class="material-symbols-outlined" style="font-size:26px">menu</span>
+      </button>
+    </header>
+
+    <div class="page-body">
+      <div class="sidebar-overlay"></div>
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Getting Started</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="intro" href="./introduction.html"><span class="material-symbols-outlined">info</span> Introduction</a></li>
+            <li><a data-nav="account" href="./account-access.html"><span class="material-symbols-outlined">key</span> Request Account</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Running Jobs</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="slurm" href="./slurm.html"><span class="material-symbols-outlined">play_circle</span> Slurm Guide</a></li>
+            <li><a data-nav="nodes" href="./nodes.html"><span class="material-symbols-outlined">dns</span> Nodes</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Environment</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Guides</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
+            <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Help</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="faq" href="./faq.html"><span class="material-symbols-outlined">help</span> FAQ</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-toc">
+          <div class="sidebar-heading">On this page</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div class="content-inner">
+          <nav class="breadcrumbs">
+            <a href="../index.html">Home</a> <span class="sep">›</span> FAQ & Troubleshooting
+          </nav>
+
+          <h1 class="page-title">FAQ & Troubleshooting</h1>
+          <p class="page-subtitle">
+            Answers to common questions and solutions to issues users frequently encounter.
+          </p>
+
+          <section class="doc-section">
+            <h2 id="general">General Questions</h2>
+
+            <div class="faq-item">
+              <button class="faq-question">
+                How do I connect to the cluster?
+                <span class="material-symbols-outlined">expand_more</span>
+              </button>
+              <div class="faq-answer"><div class="faq-answer-inner">
+                <p>SSH into the head node on port 24:</p>
+                <div class="code-block"><pre>ssh -p24 &lt;computingid&gt;@solar.cs.sfu.ca</pre></div>
+                <p>If your local username differs from your SFU computing ID, specify it explicitly in the command.</p>
+              </div></div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-question">
+                Can I log in directly to a compute node?
+                <span class="material-symbols-outlined">expand_more</span>
+              </button>
+              <div class="faq-answer"><div class="faq-answer-inner">
+                <p>
+                  Only if you have an active Slurm allocation on that node. First request resources with
+                  <code>salloc</code>, then SSH to the allocated node. The session ends when your allocation expires.
+                </p>
+              </div></div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-question">
+                What is the maximum job run time?
+                <span class="material-symbols-outlined">expand_more</span>
+              </button>
+              <div class="faq-answer"><div class="faq-answer-inner">
+                <p>
+                  The maximum wall time is <strong>7 days</strong> (long partition). Interactive jobs are limited
+                  to 8 hours. Shorter jobs receive higher scheduling priority.
+                </p>
+              </div></div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-question">
+                Where should I store my datasets?
+                <span class="material-symbols-outlined">expand_more</span>
+              </button>
+              <div class="faq-answer"><div class="faq-answer-inner">
+                <p>
+                  Check <code>/project/datasets</code> first &mdash; many common datasets are already there.
+                  If not, download to <code>/project/&lt;lab_name&gt;/</code> and ask an admin to move it to the
+                  shared location. <strong>Never</strong> download large datasets to your home directory.
+                </p>
+              </div></div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-question">
+                How do I check GPU availability?
+                <span class="material-symbols-outlined">expand_more</span>
+              </button>
+              <div class="faq-answer"><div class="faq-answer-inner">
+                <p>Use these commands to inspect cluster status:</p>
+                <div class="code-block"><pre>sinfo -o "%N %G"          # Nodes and GPU types
+squeue -o "%u %a %N %b %t" # Active jobs</pre></div>
+              </div></div>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="troubleshooting">Troubleshooting</h2>
+
+            <div class="faq-item">
+              <button class="faq-question">
+                I get "out of memory" errors even though I requested enough memory
+                <span class="material-symbols-outlined">expand_more</span>
+              </button>
+              <div class="faq-answer"><div class="faq-answer-inner">
+                <p>
+                  This happens because <code>srun</code> inherits process limits from the login node's shell.
+                  Run this command before your <code>srun</code> call:
+                </p>
+                <div class="code-block"><pre>ulimit -Su unlimited</pre></div>
+                <p>
+                  Also, <strong>always specify <code>--mem</code> explicitly</strong> in your Slurm commands.
+                  Slurm will still enforce limits and kill your job if you exceed the requested amount.
+                </p>
+              </div></div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-question">
+                My job is stuck in CG (completing) state after scancel
+                <span class="material-symbols-outlined">expand_more</span>
+              </button>
+              <div class="faq-answer"><div class="faq-answer-inner">
+                <p>
+                  This can happen when cancelling jobs. If the job remains in CG state for more than a few minutes,
+                  try logging out of the head node and logging back in. If it persists, contact an admin.
+                </p>
+              </div></div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-question">
+                I can't access /project/&lt;lab_name&gt; even though I'm in the right group
+                <span class="material-symbols-outlined">expand_more</span>
+              </button>
+              <div class="faq-answer"><div class="faq-answer-inner">
+                <p>
+                  NFS has a limit of 16 groups per user. If you're a member of more than 16 groups, run:
+                </p>
+                <div class="code-block"><pre>newgrp &lt;group_name&gt;</pre></div>
+                <p>This refreshes your active group membership for the current session.</p>
+              </div></div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-question">
+                My job was terminated unexpectedly
+                <span class="material-symbols-outlined">expand_more</span>
+              </button>
+              <div class="faq-answer"><div class="faq-answer-inner">
+                <p>Common reasons:</p>
+                <ul>
+                  <li><strong>Preemption:</strong> a higher-priority job from the node owner's lab needed the resources.</li>
+                  <li><strong>Time limit:</strong> the job exceeded its requested wall time.</li>
+                  <li><strong>Memory limit:</strong> the job used more memory than requested.</li>
+                  <li><strong>Low utilization:</strong> jobs with very low GPU utilization for extended periods may be terminated by admins.</li>
+                  <li><strong>No user assignment:</strong> if you used <code>nohup</code> instead of <code>sbatch</code>, the job has no owner and may be killed.</li>
+                </ul>
+              </div></div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-question">
+                How do I report a hardware or networking issue?
+                <span class="material-symbols-outlined">expand_more</span>
+              </button>
+              <div class="faq-answer"><div class="faq-answer-inner">
+                <p>Email <strong>helpdesk@cs.sfu.ca</strong> with:</p>
+                <ul>
+                  <li><code>[CS GPU cluster]</code> in the subject line</li>
+                  <li>CC <code>cs-gpu-admin@sfu.ca</code></li>
+                  <li>Include: what you did, what you expected, what you observed</li>
+                </ul>
+                <p>For less urgent questions, post in <code>#solar-users</code> on Slack.</p>
+              </div></div>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="best-practices">Best Practices Checklist</h2>
+            <ul>
+              <li>Always use <code>sbatch</code> for experiments; reserve <code>salloc</code> for debugging.</li>
+              <li>Request only the resources you need &mdash; don't over-allocate GPUs or memory.</li>
+              <li>Use <code>/localscratch</code> for I/O-heavy workloads, then clean up.</li>
+              <li>Push code to Git and keep copies of important results outside the cluster.</li>
+              <li>Specify <code>--mem</code> and <code>--time</code> in every job submission.</li>
+              <li>Use <code>rsync</code> for file transfers instead of <code>scp</code>.</li>
+              <li>Monitor your GPU utilization and avoid letting GPUs sit idle.</li>
+            </ul>
+          </section>
+
+          <footer class="page-footer">
+            <span>SOLAR Cluster Documentation &mdash; SFU CS</span>
+            <div class="prev-next">
+              <a href="./cheatsheet.html"><span class="material-symbols-outlined">arrow_back</span> Quick Reference</a>
+            </div>
+          </footer>
+        </div>
+      </main>
+    </div>
+    <script src="../script.js"></script>
+  </body>
+</html>

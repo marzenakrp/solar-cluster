@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Jupyter Notebooks | SOLAR Cluster Docs</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body data-page="jupyter">
+    <header class="header">
+      <a class="header-brand" href="../index.html">
+        <div class="logo">S</div>
+        <div class="header-brand-text"><h1>SOLAR</h1><span>SFU CS HPC Cluster</span></div>
+      </a>
+      <nav>
+        <ul class="header-nav">
+          <li><a data-nav="home" href="../index.html">Home</a></li>
+          <li><a data-nav="intro" href="./introduction.html">Get Started</a></li>
+          <li><a data-nav="slurm" href="./slurm.html">Slurm</a></li>
+          <li><a data-nav="nodes" href="./nodes.html">Nodes</a></li>
+          <li><a data-nav="jupyter" href="./jupyter.html">Guides</a></li>
+          <li><a data-nav="faq" href="./faq.html">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-right">
+        <a class="header-link" href="https://sfu-solar.slack.com" target="_blank" rel="noreferrer">
+          <span class="material-symbols-outlined" style="font-size:16px">chat</span> Slack
+        </a>
+      </div>
+      <button class="mobile-toggle" aria-label="Menu">
+        <span class="material-symbols-outlined" style="font-size:26px">menu</span>
+      </button>
+    </header>
+
+    <div class="page-body">
+      <div class="sidebar-overlay"></div>
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Getting Started</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="intro" href="./introduction.html"><span class="material-symbols-outlined">info</span> Introduction</a></li>
+            <li><a data-nav="account" href="./account-access.html"><span class="material-symbols-outlined">key</span> Request Account</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Running Jobs</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="slurm" href="./slurm.html"><span class="material-symbols-outlined">play_circle</span> Slurm Guide</a></li>
+            <li><a data-nav="nodes" href="./nodes.html"><span class="material-symbols-outlined">dns</span> Nodes</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Environment</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Guides</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
+            <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Help</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="faq" href="./faq.html"><span class="material-symbols-outlined">help</span> FAQ</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-toc">
+          <div class="sidebar-heading">On this page</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div class="content-inner">
+          <nav class="breadcrumbs">
+            <a href="../index.html">Home</a> <span class="sep">›</span> <a href="./jupyter.html">Guides</a> <span class="sep">›</span> Jupyter Notebooks
+          </nav>
+
+          <h1 class="page-title">Jupyter Notebooks</h1>
+          <p class="page-subtitle">
+            Run Jupyter Lab or Jupyter Notebook on a GPU compute node and access it from your local browser
+            via an SSH tunnel. This is the recommended workflow for interactive data exploration and prototyping.
+          </p>
+
+          <section class="doc-section">
+            <h2 id="overview">How It Works</h2>
+            <p>
+              You cannot run Jupyter directly on the login node (it's too resource-intensive). Instead, the
+              workflow is:
+            </p>
+            <ol>
+              <li>Request a Slurm allocation on a compute node.</li>
+              <li>Start a Jupyter server on the compute node.</li>
+              <li>Create an SSH tunnel from your local machine to the compute node (through the head node).</li>
+              <li>Open the Jupyter URL in your local browser.</li>
+            </ol>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="step-by-step">Step-by-Step Guide</h2>
+
+            <h3>1. Request a Slurm allocation</h3>
+            <p>SSH into the head node and request an interactive allocation:</p>
+            <div class="code-block">
+              <span class="code-label">On the head node</span>
+              <pre>salloc --gres=gpu:1 --cpus-per-task=4 --mem=16G</pre>
+            </div>
+            <p>Note which compute node you are assigned (e.g., <code>cs-venus-08</code>). You can check with:</p>
+            <div class="code-block">
+              <pre>echo $SLURMD_NODENAME</pre>
+            </div>
+
+            <h3>2. Start Jupyter on the compute node</h3>
+            <p>Activate your environment and launch Jupyter with no browser, binding to a specific port:</p>
+            <div class="code-block">
+              <span class="code-label">On the compute node</span>
+              <pre>conda activate pytorch_env
+jupyter lab --no-browser --port=8888 --ip=0.0.0.0</pre>
+            </div>
+            <p>
+              Jupyter will print a URL with a token, like
+              <code>http://127.0.0.1:8888/lab?token=abc123...</code>. Keep this terminal open.
+            </p>
+
+            <h3>3. Create an SSH tunnel from your local machine</h3>
+            <p>Open a <strong>new terminal on your local machine</strong> and create a two-hop SSH tunnel:</p>
+            <div class="code-block">
+              <span class="code-label">On your local machine</span>
+              <pre>ssh -p24 -L 8888:cs-venus-08:8888 &lt;computingid&gt;@solar.cs.sfu.ca</pre>
+            </div>
+            <p>
+              Replace <code>cs-venus-08</code> with the actual node name from step 1, and <code>8888</code> with
+              the port you chose.
+            </p>
+
+            <h3>4. Open in your browser</h3>
+            <p>
+              Navigate to the URL that Jupyter printed (the one with the token). It should open in your browser
+              and connect to the GPU-enabled compute node.
+            </p>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="sbatch">Running Jupyter via sbatch</h2>
+            <p>
+              For longer sessions, you can launch Jupyter inside a batch script so it persists even if you
+              disconnect:
+            </p>
+            <div class="code-block">
+              <span class="code-label">jupyter_server.sh</span>
+              <pre>#!/bin/bash
+#SBATCH -J jupyter
+#SBATCH --gres=gpu:1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=16G
+#SBATCH --time=0-08:00
+#SBATCH --output=jupyter-%j.log
+
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate pytorch_env
+
+PORT=8888
+echo "Jupyter running on $(hostname):$PORT"
+echo "Create tunnel: ssh -p24 -L $PORT:$(hostname):$PORT &lt;id&gt;@solar.cs.sfu.ca"
+
+jupyter lab --no-browser --port=$PORT --ip=0.0.0.0</pre>
+            </div>
+            <div class="code-block">
+              <pre>sbatch jupyter_server.sh
+# Check the log for the node name and token:
+cat jupyter-&lt;jobid&gt;.log</pre>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="tips">Tips</h2>
+            <ul>
+              <li>If port 8888 is already in use, try another port (8889, 8890, etc.).</li>
+              <li>Use <code>tmux</code> on the head node to keep your allocation alive if you disconnect (see <a href="./tmux.html">tmux guide</a>).</li>
+              <li>Install Jupyter in your conda environment: <code>conda install jupyterlab</code>.</li>
+              <li>For JupyterHub-style access, ask your lab admin if a shared setup is available.</li>
+            </ul>
+            <div class="callout callout-warn">
+              <span class="material-symbols-outlined">warning</span>
+              <div>
+                Remember that interactive allocations are limited to <strong>8 hours</strong>. For longer
+                sessions, use the <code>sbatch</code> approach above.
+              </div>
+            </div>
+          </section>
+
+          <footer class="page-footer">
+            <span>SOLAR Cluster Documentation &mdash; SFU CS</span>
+            <div class="prev-next">
+              <a href="./cuda.html"><span class="material-symbols-outlined">arrow_back</span> CUDA & Drivers</a>
+              <a href="./vscode.html">Next: VSCode Remote <span class="material-symbols-outlined">arrow_forward</span></a>
+            </div>
+          </footer>
+        </div>
+      </main>
+    </div>
+    <script src="../script.js"></script>
+  </body>
+</html>

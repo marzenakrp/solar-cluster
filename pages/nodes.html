@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Nodes | SOLAR Cluster Docs</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body data-page="nodes">
+    <header class="header">
+      <a class="header-brand" href="../index.html">
+        <div class="logo">S</div>
+        <div class="header-brand-text"><h1>SOLAR</h1><span>SFU CS HPC Cluster</span></div>
+      </a>
+      <nav>
+        <ul class="header-nav">
+          <li><a data-nav="home" href="../index.html">Home</a></li>
+          <li><a data-nav="intro" href="./introduction.html">Get Started</a></li>
+          <li><a data-nav="slurm" href="./slurm.html">Slurm</a></li>
+          <li><a data-nav="nodes" href="./nodes.html">Nodes</a></li>
+          <li><a data-nav="jupyter" href="./jupyter.html">Guides</a></li>
+          <li><a data-nav="faq" href="./faq.html">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-right">
+        <a class="header-link" href="https://sfu-solar.slack.com" target="_blank" rel="noreferrer">
+          <span class="material-symbols-outlined" style="font-size:16px">chat</span> Slack
+        </a>
+      </div>
+      <button class="mobile-toggle" aria-label="Menu">
+        <span class="material-symbols-outlined" style="font-size:26px">menu</span>
+      </button>
+    </header>
+
+    <div class="page-body">
+      <div class="sidebar-overlay"></div>
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Getting Started</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="intro" href="./introduction.html"><span class="material-symbols-outlined">info</span> Introduction</a></li>
+            <li><a data-nav="account" href="./account-access.html"><span class="material-symbols-outlined">key</span> Request Account</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Running Jobs</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="slurm" href="./slurm.html"><span class="material-symbols-outlined">play_circle</span> Slurm Guide</a></li>
+            <li><a data-nav="nodes" href="./nodes.html"><span class="material-symbols-outlined">dns</span> Nodes</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Environment</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Guides</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
+            <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Help</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="faq" href="./faq.html"><span class="material-symbols-outlined">help</span> FAQ</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-toc">
+          <div class="sidebar-heading">On this page</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div class="content-inner" style="max-width:1050px">
+          <nav class="breadcrumbs">
+            <a href="../index.html">Home</a> <span class="sep">›</span> Nodes
+          </nav>
+
+          <h1 class="page-title">Node Inventory</h1>
+          <p class="page-subtitle">
+            Browse all compute nodes. The table is loaded live from the cluster node spreadsheet.
+            Use the search and filter controls to find nodes that match your requirements.
+          </p>
+
+          <section class="doc-section">
+            <h2 id="inventory">Compute Nodes</h2>
+            <div class="filters">
+              <input id="node-search" type="text" placeholder="Search node name..." />
+              <select id="gpu-filter" aria-label="Filter by GPU type">
+                <option value="all">All GPU types</option>
+              </select>
+            </div>
+            <div class="table-wrap" id="nodes-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Node</th>
+                    <th>GPU Type</th>
+                    <th># GPUs</th>
+                    <th>VRAM/GPU</th>
+                    <th>CPU Cores</th>
+                    <th>RAM</th>
+                    <th>Contributor</th>
+                    <th>Status</th>
+                    <th>Notes</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td colspan="9" style="text-align:center;color:var(--c-text-tertiary)">Loading node data...</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="tips">Node Selection Tips</h2>
+            <ul>
+              <li>Run <code>sinfo -o "%N %G"</code> to see real-time GPU availability before requesting resources.</li>
+              <li>Prefer your lab's own nodes for higher scheduling priority.</li>
+              <li>For I/O-heavy workloads, stage data to <code>/localscratch/&lt;username&gt;</code> on the target node.</li>
+              <li>Check node configuration status &mdash; nodes marked "Limited" may not be fully operational.</li>
+            </ul>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="summary">Cluster Summary</h2>
+            <div class="table-wrap">
+              <table style="min-width:400px">
+                <thead><tr><th>Lab / Group</th><th>GPUs Contributed</th><th>Nodes (approx)</th></tr></thead>
+                <tbody>
+                  <tr><td>3dlg-hcvc-lab</td><td>41</td><td>8.5</td></tr>
+                  <tr><td>mars-lab</td><td>15</td><td>2.75</td></tr>
+                  <tr><td>mial-lab</td><td>8</td><td>1</td></tr>
+                  <tr><td>kang-lab</td><td>6</td><td>1</td></tr>
+                  <tr><td>compbio-lab</td><td>4</td><td>1</td></tr>
+                  <tr><td>theia-lab</td><td>3</td><td>1</td></tr>
+                  <tr><td>aksoy-lab</td><td>2</td><td>0.5</td></tr>
+                  <tr><td>schulte-lab</td><td>2</td><td>0.25</td></tr>
+                  <tr><td><strong>Total</strong></td><td><strong>111</strong></td><td><strong>20</strong></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <footer class="page-footer">
+            <span>SOLAR Cluster Documentation &mdash; SFU CS</span>
+            <div class="prev-next">
+              <a href="./slurm.html"><span class="material-symbols-outlined">arrow_back</span> Slurm Guide</a>
+              <a href="./storage-software.html">Next: Storage <span class="material-symbols-outlined">arrow_forward</span></a>
+            </div>
+          </footer>
+        </div>
+      </main>
+    </div>
+    <script src="../script.js"></script>
+  </body>
+</html>

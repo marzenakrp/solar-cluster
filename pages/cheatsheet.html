@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Quick Reference | SOLAR Cluster Docs</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body data-page="cheatsheet">
+    <header class="header">
+      <a class="header-brand" href="../index.html">
+        <div class="logo">S</div>
+        <div class="header-brand-text"><h1>SOLAR</h1><span>SFU CS HPC Cluster</span></div>
+      </a>
+      <nav>
+        <ul class="header-nav">
+          <li><a data-nav="home" href="../index.html">Home</a></li>
+          <li><a data-nav="intro" href="./introduction.html">Get Started</a></li>
+          <li><a data-nav="slurm" href="./slurm.html">Slurm</a></li>
+          <li><a data-nav="nodes" href="./nodes.html">Nodes</a></li>
+          <li><a data-nav="jupyter" href="./jupyter.html">Guides</a></li>
+          <li><a data-nav="faq" href="./faq.html">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-right">
+        <a class="header-link" href="https://sfu-solar.slack.com" target="_blank" rel="noreferrer">
+          <span class="material-symbols-outlined" style="font-size:16px">chat</span> Slack
+        </a>
+      </div>
+      <button class="mobile-toggle" aria-label="Menu">
+        <span class="material-symbols-outlined" style="font-size:26px">menu</span>
+      </button>
+    </header>
+
+    <div class="page-body">
+      <div class="sidebar-overlay"></div>
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Getting Started</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="intro" href="./introduction.html"><span class="material-symbols-outlined">info</span> Introduction</a></li>
+            <li><a data-nav="account" href="./account-access.html"><span class="material-symbols-outlined">key</span> Request Account</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Running Jobs</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="slurm" href="./slurm.html"><span class="material-symbols-outlined">play_circle</span> Slurm Guide</a></li>
+            <li><a data-nav="nodes" href="./nodes.html"><span class="material-symbols-outlined">dns</span> Nodes</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Environment</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Guides</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
+            <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Help</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="faq" href="./faq.html"><span class="material-symbols-outlined">help</span> FAQ</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-toc">
+          <div class="sidebar-heading">On this page</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div class="content-inner">
+          <nav class="breadcrumbs">
+            <a href="../index.html">Home</a> <span class="sep">›</span> <a href="./jupyter.html">Guides</a> <span class="sep">›</span> Quick Reference
+          </nav>
+
+          <h1 class="page-title">Quick Reference</h1>
+          <p class="page-subtitle">
+            A single-page cheat sheet of the most common commands for daily use on SOLAR.
+            Bookmark this page for quick access.
+          </p>
+
+          <section class="doc-section">
+            <h2 id="connect">Connection</h2>
+            <div class="code-block">
+              <pre># SSH to head node
+ssh -p24 &lt;id&gt;@solar.cs.sfu.ca
+
+# SSH to allocated compute node (from head node)
+ssh cs-venus-08 -p24</pre>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="slurm-commands">Slurm Commands</h2>
+            <div class="table-wrap">
+              <table style="min-width:550px">
+                <thead><tr><th>Command</th><th>Purpose</th></tr></thead>
+                <tbody>
+                  <tr><td><code>squeue -o "%u %a %N %b %t"</code></td><td>View running jobs</td></tr>
+                  <tr><td><code>squeue -u $USER</code></td><td>View your jobs only</td></tr>
+                  <tr><td><code>sinfo -o "%N %G"</code></td><td>List nodes and GPU types</td></tr>
+                  <tr><td><code>scontrol show node &lt;node&gt;</code></td><td>Detailed node info</td></tr>
+                  <tr><td><code>salloc --gres=gpu:1 --cpus-per-task=4 --mem=16G</code></td><td>Interactive job (any GPU)</td></tr>
+                  <tr><td><code>salloc --gres=gpu:a40:2 --mem=32G -w cs-venus-07</code></td><td>Interactive job (specific GPU &amp; node)</td></tr>
+                  <tr><td><code>sbatch script.sh</code></td><td>Submit batch job</td></tr>
+                  <tr><td><code>scancel &lt;job_id&gt;</code></td><td>Cancel a job</td></tr>
+                  <tr><td><code>scancel -u $USER</code></td><td>Cancel all your jobs</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="sbatch-template">sbatch Template</h2>
+            <div class="code-block">
+              <span class="code-label">my_job.sh</span>
+              <pre>#!/bin/bash
+#SBATCH -J job_name
+#SBATCH --gres=gpu:1
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=16G
+#SBATCH --time=0-08:00
+#SBATCH --output=%N-%j.out
+
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate my_env
+
+srun python train.py</pre>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="gpu-types">GPU Types</h2>
+            <div class="table-wrap">
+              <table style="min-width:400px">
+                <thead><tr><th>Slurm Name</th><th>VRAM</th><th>Nodes</th></tr></thead>
+                <tbody>
+                  <tr><td><code>a100</code></td><td>80 GB</td><td>venus-08</td></tr>
+                  <tr><td><code>a40</code></td><td>48 GB</td><td>venus-07, 09&ndash;11, 13&ndash;14</td></tr>
+                  <tr><td><code>l40s</code></td><td>48 GB</td><td>venus-15&ndash;18</td></tr>
+                  <tr><td><code>a6000</code></td><td>48 GB</td><td>venus-12</td></tr>
+                  <tr><td><code>a5000</code></td><td>24 GB</td><td>venus-05&ndash;06</td></tr>
+                  <tr><td><code>rtx_6000</code></td><td>24 GB</td><td>venus-01</td></tr>
+                  <tr><td><code>2080ti</code></td><td>11 GB</td><td>venus-02&ndash;03</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="storage-paths">Storage Paths</h2>
+            <div class="table-wrap">
+              <table style="min-width:500px">
+                <thead><tr><th>Path</th><th>Use For</th><th>Scope</th></tr></thead>
+                <tbody>
+                  <tr><td><code>/home/&lt;user&gt;</code></td><td>Code, configs</td><td>Per-node, 30 GB</td></tr>
+                  <tr><td><code>/project/&lt;lab&gt;</code></td><td>Shared lab data</td><td>Cluster-wide (NFS)</td></tr>
+                  <tr><td><code>/project/datasets</code></td><td>Common datasets</td><td>Cluster-wide, read-only</td></tr>
+                  <tr><td><code>/localscratch/&lt;user&gt;</code></td><td>Fast scratch</td><td>Node-local SSD</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="file-transfer">File Transfer</h2>
+            <div class="code-block">
+              <pre># Upload
+rsync -azh --info=progress2 ./data/ &lt;id&gt;@solar.cs.sfu.ca:/project/&lt;lab&gt;/data/
+
+# Download
+rsync -azh --info=progress2 &lt;id&gt;@solar.cs.sfu.ca:/project/&lt;lab&gt;/results/ ./results/</pre>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="environment">Environment Setup</h2>
+            <div class="code-block">
+              <pre># Install miniconda (first time only)
+wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
+bash Miniconda3-latest-Linux-x86_64.sh
+
+# Create and activate environment
+conda create -n my_env python=3.10
+conda activate my_env
+
+# Install PyTorch with CUDA
+conda install pytorch torchvision pytorch-cuda=12.1 -c pytorch -c nvidia
+
+# Verify GPU access (inside a Slurm allocation)
+python -c 'import torch; print(torch.cuda.is_available())'</pre>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="tmux-ref">tmux Quick Commands</h2>
+            <div class="code-block">
+              <pre>tmux new -s work      # New session
+tmux attach -t work   # Reattach
+tmux ls               # List sessions
+# Ctrl+b, d           # Detach
+# Ctrl+b, c           # New window
+# Ctrl+b, "           # Split horizontal
+# Ctrl+b, %           # Split vertical</pre>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="partitions">Partitions</h2>
+            <div class="table-wrap">
+              <table style="min-width:350px">
+                <thead><tr><th>Partition</th><th>Max Time</th><th>Priority</th></tr></thead>
+                <tbody>
+                  <tr><td>interactive</td><td>8 hours</td><td>Highest</td></tr>
+                  <tr><td>short</td><td>3 days</td><td>Medium</td></tr>
+                  <tr><td>long</td><td>7 days</td><td>Lower</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="help-ref">Getting Help</h2>
+            <ul>
+              <li>Slack: <code>#solar-users</code> on SFU VCR workspace</li>
+              <li>Email: <code>helpdesk@cs.sfu.ca</code> (subject: <code>[CS GPU cluster]</code>, CC: <code>cs-gpu-admin@sfu.ca</code>)</li>
+              <li>Slurm docs: <a href="https://slurm.schedmd.com/overview.html" target="_blank" rel="noreferrer">slurm.schedmd.com</a></li>
+            </ul>
+          </section>
+
+          <footer class="page-footer">
+            <span>SOLAR Cluster Documentation &mdash; SFU CS</span>
+            <div class="prev-next">
+              <a href="./tmux.html"><span class="material-symbols-outlined">arrow_back</span> tmux & Screen</a>
+              <a href="./faq.html">Next: FAQ <span class="material-symbols-outlined">arrow_forward</span></a>
+            </div>
+          </footer>
+        </div>
+      </main>
+    </div>
+    <script src="../script.js"></script>
+  </body>
+</html>
