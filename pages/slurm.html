@@ -81,6 +81,12 @@
             <li><a data-nav="faq" href="./faq.html"><span class="material-symbols-outlined">help</span> FAQ</a></li>
           </ul>
         </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Administration</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="admin" href="./admin.html"><span class="material-symbols-outlined">admin_panel_settings</span> Admin Guide</a></li>
+          </ul>
+        </div>
         <div class="sidebar-toc">
           <div class="sidebar-heading">On this page</div>
           <ul class="toc-list" id="toc-list"></ul>
@@ -194,21 +200,78 @@
             </div>
           </section>
 
+          <!-- sbatch vs salloc vs srun -->
+          <section class="doc-section">
+            <h2 id="commands-explained">Understanding sbatch, salloc, and srun</h2>
+            <p>
+              These three commands are often confused. Here's what each one actually does:
+            </p>
+            <div class="table-wrap">
+              <table style="min-width:550px">
+                <thead><tr><th>Command</th><th>What it does</th><th>When to use it</th></tr></thead>
+                <tbody>
+                  <tr>
+                    <td><code>sbatch</code></td>
+                    <td>Submits a script to run later in the background. Slurm allocates resources, runs your script on the allocated node, and writes output to a file.</td>
+                    <td>Experiments, training runs, anything that takes more than a few minutes.</td>
+                  </tr>
+                  <tr>
+                    <td><code>salloc</code></td>
+                    <td>Creates an allocation and gives you an interactive shell inside it. You type commands and see output in real time.</td>
+                    <td>Debugging, quick tests, data exploration, launching Jupyter.</td>
+                  </tr>
+                  <tr>
+                    <td><code>srun</code></td>
+                    <td>Launches a command as a <em>job step</em> within an existing allocation. Can also be used standalone to get an interactive session (like <code>salloc</code>).</td>
+                    <td>Multi-node jobs where you need to run a command across multiple machines. Rarely needed on SOLAR.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <div class="callout callout-info">
+              <span class="material-symbols-outlined">lightbulb</span>
+              <div>
+                <strong>Do I need <code>srun</code> inside my <code>sbatch</code> script?</strong>
+                <br><br>
+                For <strong>single-node jobs</strong> (the vast majority on SOLAR): no. Your script already
+                runs on the allocated node with access to all requested GPUs. Call <code>python train.py</code>
+                directly.
+                <br><br>
+                <code>srun</code> inside <code>sbatch</code> is needed for <strong>multi-node jobs</strong>,
+                where your script runs on node 1 and <code>srun</code> launches processes on the other
+                allocated nodes.
+              </div>
+            </div>
+          </section>
+
           <!-- Interactive jobs -->
           <section class="doc-section">
             <h2 id="interactive">Interactive Jobs</h2>
-            <p>Use <code>salloc</code> to get a shell on a compute node for debugging or short tasks.</p>
+            <p>
+              For debugging and short tasks, request an interactive session. You can use either
+              <code>salloc</code> or <code>srun --pty</code>:
+            </p>
             <div class="code-block">
-              <span class="code-label">Any GPU, 4 CPUs, 16 GB RAM</span>
+              <span class="code-label">Using salloc (recommended)</span>
               <pre>salloc --gres=gpu:1 --cpus-per-task=4 --mem=16G</pre>
             </div>
             <div class="code-block">
-              <span class="code-label">Two A40 GPUs on a specific node</span>
+              <span class="code-label">Using srun (alternative, same result)</span>
+              <pre>srun --gres=gpu:1 --cpus-per-task=4 --mem=16G --pty bash</pre>
+            </div>
+            <p>Both give you a shell on a compute node with your requested resources. The difference:</p>
+            <ul>
+              <li><code>salloc</code> creates the allocation and drops you into a shell. If you exit, the allocation stays until it times out (useful with <code>tmux</code>).</li>
+              <li><code>srun --pty bash</code> creates the allocation and runs bash as a job step. When you exit, the allocation ends immediately.</li>
+            </ul>
+            <div class="code-block">
+              <span class="code-label">Specific GPU type and node</span>
               <pre>salloc --gres=gpu:a40:2 --cpus-per-task=8 --mem=16G -w cs-venus-07</pre>
             </div>
             <div class="callout callout-info">
               <span class="material-symbols-outlined">lightbulb</span>
-              <div>Interactive jobs are limited to <strong>8 hours</strong>. For longer work, use batch jobs.</div>
+              <div>Interactive jobs are limited to <strong>8 hours</strong>. For longer work, use batch jobs with <code>sbatch</code>.</div>
             </div>
           </section>
 
@@ -217,26 +280,76 @@
             <h2 id="batch">Batch Jobs (sbatch)</h2>
             <p>
               For experiments and training runs, create a script with <code>#SBATCH</code> directives and submit it
-              with <code>sbatch</code>. The job runs in the background; output goes to a file.
+              with <code>sbatch</code>. Slurm allocates resources, runs your script on the allocated node, and
+              writes output to a file. No need to stay logged in.
+            </p>
+
+            <h3>Single-GPU job (most common)</h3>
+            <p>
+              Your script runs directly on the allocated node. Slurm has already given you the GPU, CPU,
+              and memory &mdash; just call <code>python</code> directly.
             </p>
             <div class="code-block">
               <span class="code-label">my_experiment.sh</span>
               <pre>#!/bin/bash
 #SBATCH -J my_experiment         # Job name shown in squeue
-#SBATCH --gres=gpu:4             # Request 4 GPUs
-#SBATCH --time=0-03:00           # Max wall time: 3 hours
+#SBATCH --gres=gpu:1             # Request 1 GPU
+#SBATCH --time=0-08:00           # Max wall time: 8 hours
 #SBATCH --mem=32G                # CPU memory
 #SBATCH --cpus-per-task=4        # CPU threads
 #SBATCH --output=%N-%j.out       # Output file: hostname-jobid.out
-#SBATCH --nodelist=cs-venus-07   # Target a specific node (optional)
 
 source ~/miniconda3/etc/profile.d/conda.sh
 conda activate pytorch_env
 
-srun python main.py --batch-size 1024 --epochs 100</pre>
+python main.py --batch-size 256 --epochs 100</pre>
+            </div>
+
+            <h3>Multi-GPU job (single node)</h3>
+            <p>
+              Requesting multiple GPUs works the same way &mdash; just set <code>--gres=gpu:N</code>.
+              How you <em>launch</em> your code depends on what you're running. There is no single
+              correct way; it depends on your framework and use case.
+            </p>
+            <div class="code-block">
+              <span class="code-label">Example 1: Code that handles multi-GPU internally (vLLM, HuggingFace, etc.)</span>
+              <pre>#!/bin/bash
+#SBATCH -J inference
+#SBATCH --gres=gpu:4
+#SBATCH --time=0-02:00
+#SBATCH --mem=128G
+#SBATCH --cpus-per-task=16
+#SBATCH --output=%N-%j.out
+
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate my_env
+
+python run_inference.py --tensor-parallel-size 4</pre>
             </div>
             <div class="code-block">
-              <span class="code-label">Submit and manage</span>
+              <span class="code-label">Example 2: PyTorch DDP training (use torchrun to spawn processes)</span>
+              <pre>#!/bin/bash
+#SBATCH -J ddp_training
+#SBATCH --gres=gpu:4
+#SBATCH --time=0-03:00
+#SBATCH --mem=128G
+#SBATCH --cpus-per-task=16
+#SBATCH --output=%N-%j.out
+
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate pytorch_env
+
+torchrun --nproc_per_node=4 train_ddp.py --batch-size 1024</pre>
+            </div>
+            <p>
+              In both cases, <code>srun</code> is not needed. Slurm allocates the GPUs; your code or
+              its launcher (<code>torchrun</code>, <code>accelerate launch</code>, etc.) decides how
+              to use them. Only use <code>torchrun</code> if your code is written for PyTorch DDP
+              and expects one process per GPU.
+            </p>
+
+            <h3>Submit and manage</h3>
+            <div class="code-block">
               <pre># Submit the job
 sbatch my_experiment.sh
 
@@ -252,27 +365,49 @@ scancel &lt;job_id&gt;</pre>
           <section class="doc-section">
             <h2 id="multi-gpu">Multi-GPU & Distributed Training</h2>
             <p>
-              For PyTorch <code>DistributedDataParallel</code> (DDP), you need one Slurm <strong>task</strong> per GPU.
-              Set <code>--ntasks-per-node</code> to match your GPU count and divide memory accordingly.
+              PyTorch's <a href="https://pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html" target="_blank" rel="noreferrer">DistributedDataParallel</a>
+              (DDP) requires one process per GPU. The recommended way to launch these processes on SOLAR is
+              <code>torchrun</code>, which handles rank assignment, master address, and port automatically.
+            </p>
+
+            <h3>torchrun (recommended)</h3>
+            <p>
+              <a href="https://pytorch.org/docs/stable/elastic/run.html" target="_blank" rel="noreferrer"><code>torchrun</code></a>
+              is PyTorch's official launcher for distributed training. It replaces the older
+              <code>torch.distributed.launch</code>. Use it for single-node multi-GPU jobs:
             </p>
             <div class="code-block">
-              <span class="code-label">DDP configuration</span>
-              <pre>#SBATCH --ntasks-per-node=4   # Must match --gres=gpu:4
-#SBATCH --gres=gpu:4
-#SBATCH --cpus-per-task=4     # CPUs per process
-#SBATCH --mem=128G            # Total = 128G / 4 = 32G per process</pre>
+              <pre>torchrun --nproc_per_node=4 train_ddp.py --batch-size 1024</pre>
             </div>
+
+            <h3>srun (multi-node only)</h3>
+            <p>
+              For jobs spanning multiple nodes, <code>srun</code> is needed to launch processes across machines.
+              In this case you do need <code>--ntasks-per-node</code> to match the GPU count:
+            </p>
+            <div class="code-block">
+              <span class="code-label">Multi-node DDP (advanced)</span>
+              <pre>#SBATCH --nodes=2
+#SBATCH --ntasks-per-node=4   # Match --gres=gpu:4
+#SBATCH --gres=gpu:4
+#SBATCH --cpus-per-task=4
+#SBATCH --mem=128G
+
+srun python train_ddp.py</pre>
+            </div>
+
             <div class="callout callout-danger">
               <span class="material-symbols-outlined">warning</span>
               <div>
                 <strong>Do not use <code>torch.nn.DataParallel</code></strong> &mdash; it is superseded by
-                <a href="https://pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html" target="_blank">DistributedDataParallel</a>.
-                Launching multiple processes from a single task can destabilize the node.
+                <a href="https://pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html" target="_blank" rel="noreferrer">DistributedDataParallel</a>.
+                <code>DataParallel</code> uses threads instead of processes, leading to GIL contention and
+                poor scaling. It can also destabilize nodes.
               </div>
             </div>
             <p>
               For PyTorch Lightning users, also check the
-              <a href="https://lightning.ai/docs/pytorch/stable/clouds/cluster_advanced.html" target="_blank">Lightning cluster guide</a>.
+              <a href="https://lightning.ai/docs/pytorch/stable/clouds/cluster_advanced.html" target="_blank" rel="noreferrer">Lightning cluster guide</a>.
             </p>
           </section>
 

@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Admin Guide | SOLAR Cluster Docs</title>
+    <link rel="stylesheet" href="../styles.css" />
+  </head>
+  <body data-page="admin">
+    <header class="header">
+      <a class="header-brand" href="../index.html">
+        <div class="logo">S</div>
+        <div class="header-brand-text"><h1>SOLAR</h1><span>SFU CS HPC Cluster</span></div>
+      </a>
+      <nav>
+        <ul class="header-nav">
+          <li><a data-nav="home" href="../index.html">Home</a></li>
+          <li><a data-nav="intro" href="./introduction.html">Get Started</a></li>
+          <li><a data-nav="slurm" href="./slurm.html">Slurm</a></li>
+          <li><a data-nav="nodes" href="./nodes.html">Nodes</a></li>
+          <li><a data-nav="jupyter" href="./jupyter.html">Guides</a></li>
+          <li><a data-nav="faq" href="./faq.html">FAQ</a></li>
+        </ul>
+      </nav>
+      <div class="header-right">
+        <button class="search-toggle" aria-label="Search">
+          <span class="material-symbols-outlined">search</span> <kbd>/</kbd>
+        </button>
+        <button class="theme-toggle" aria-label="Toggle dark mode">
+          <span class="material-symbols-outlined">dark_mode</span>
+        </button>
+        <a class="header-link" href="./monitoring.html">
+          <span class="material-symbols-outlined" style="font-size:16px">monitoring</span> Grafana
+        </a>
+        <a class="header-link" href="https://sfu-solar.slack.com" target="_blank" rel="noreferrer">
+          <span class="material-symbols-outlined" style="font-size:16px">chat</span> Slack
+        </a>
+      </div>
+      <button class="mobile-toggle" aria-label="Menu">
+        <span class="material-symbols-outlined" style="font-size:26px">menu</span>
+      </button>
+    </header>
+
+    <div class="page-body">
+      <div class="sidebar-overlay"></div>
+      <aside class="sidebar">
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Getting Started</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="intro" href="./introduction.html"><span class="material-symbols-outlined">info</span> Introduction</a></li>
+            <li><a data-nav="account" href="./account-access.html"><span class="material-symbols-outlined">key</span> Request Account</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Running Jobs</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="slurm" href="./slurm.html"><span class="material-symbols-outlined">play_circle</span> Slurm Guide</a></li>
+            <li><a data-nav="nodes" href="./nodes.html"><span class="material-symbols-outlined">dns</span> Nodes</a></li>
+            <li><a data-nav="monitoring" href="./monitoring.html"><span class="material-symbols-outlined">monitoring</span> Monitoring</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Environment</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Guides</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
+            <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Help</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="faq" href="./faq.html"><span class="material-symbols-outlined">help</span> FAQ</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Administration</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="admin" href="./admin.html"><span class="material-symbols-outlined">admin_panel_settings</span> Admin Guide</a></li>
+          </ul>
+        </div>
+        <div class="sidebar-toc">
+          <div class="sidebar-heading">On this page</div>
+          <ul class="toc-list" id="toc-list"></ul>
+        </div>
+      </aside>
+
+      <main class="content">
+        <div class="content-inner">
+          <nav class="breadcrumbs">
+            <a href="../index.html">Home</a> <span class="sep">›</span> Admin Guide
+          </nav>
+
+          <h1 class="page-title">Admin Guide</h1>
+          <p class="page-subtitle">
+            Reference for SOLAR cluster lab administrators. Covers user management, Slurm administration,
+            node management, configuration updates, and deployment procedures.
+          </p>
+
+          <div class="callout callout-danger">
+            <span class="material-symbols-outlined">warning</span>
+            <div>
+              <strong>With great power comes great responsibility.</strong> You have sudo access on machines
+              with people's data. Take this seriously. Make decisions by consensus &mdash; discuss any
+              sudo-level changes in <code>#solar-admins</code> on Slack before acting.
+              Solar is a single shared cluster, not a union of sub-clusters.
+            </div>
+          </div>
+
+          <section class="doc-section">
+            <h2 id="adding-users">Adding Users</h2>
+            <p>
+              Cluster users belong to the <code>cs-gpu-research</code> group. Admins belong to
+              <code>cs-gpu-admin</code> (which grants login access to all nodes).
+            </p>
+            <ol>
+              <li>
+                Add the user to the <code>cs-gpu-research</code> group:
+                <ul>
+                  <li>Go to <a href="https://groups.sfu.ca/group/ref:dept:cs:research:labs:cs-gpu-research" target="_blank" rel="noreferrer">groups.sfu.ca</a></li>
+                  <li>Click "Add Members", enter their computing ID, click "Submit"</li>
+                </ul>
+              </li>
+              <li>Add the user to <code>#solar-users</code> Slack channel if they haven't joined.</li>
+              <li>Verify they've followed all steps in the user guide (especially adding their details to the user spreadsheet).</li>
+              <li>Create the Slurm association:
+                <div class="code-block"><pre>sudo sacctmgr add user name=&lt;username&gt; DefaultAccount=&lt;labname&gt;</pre></div>
+              </li>
+              <li>Verify the association:
+                <div class="code-block"><pre>sacctmgr show associations</pre></div>
+              </li>
+              <li>Ask the user to verify they can log in and launch a test job.</li>
+            </ol>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="adding-admins">Adding Administrators</h2>
+            <ol>
+              <li>Send them this admin guide.</li>
+              <li>Ask an SFU VCR Slack manager to add them to the <code>#solar-admin</code> channel.</li>
+              <li>Ask an existing admin to add them to the <code>cs-gpu-admin</code> maillist.</li>
+              <li>Ask Sarath Jayewardena to add them to the
+                <a href="https://cs-git-research.cs.surrey.sfu.ca/cs-gpu-cluster/sfu-skynet-ansible" target="_blank" rel="noreferrer">ansible repo</a>.
+              </li>
+            </ol>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="slurm-admin">Slurm Administration</h2>
+            <p>
+              Familiarize yourself with <code>sinfo</code>, <code>scontrol</code>, and <code>sacctmgr</code>
+              in addition to the user commands (<code>squeue</code>, <code>scancel</code>, <code>sbatch</code>).
+              Understanding
+              <a href="https://slurm.schedmd.com/overview.html" target="_blank" rel="noreferrer">nodes/partitions</a>,
+              generic resources, and quality of service is essential.
+            </p>
+
+            <h3>Key Slurm Processes</h3>
+            <div class="table-wrap">
+              <table style="min-width:500px">
+                <thead><tr><th>Daemon</th><th>Runs on</th><th>Purpose</th></tr></thead>
+                <tbody>
+                  <tr><td><code>slurmctld</code></td><td>solar.cs.sfu.ca</td><td>Central controller &mdash; manages scheduling and job queues</td></tr>
+                  <tr><td><code>slurmd</code></td><td>Each compute node</td><td>Node-level daemon &mdash; executes jobs, reports status</td></tr>
+                  <tr><td><code>slurmdbd</code></td><td>solar.cs.sfu.ca</td><td>Database daemon &mdash; tracks user/group accounts and limits</td></tr>
+                  <tr><td><code>munged</code></td><td>All nodes</td><td>Message encryption between daemons</td></tr>
+                  <tr><td><code>mysql</code></td><td>solar.cs.sfu.ca</td><td>Database backend for slurmdbd</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <p>Check controller status from any node:</p>
+            <div class="code-block"><pre>scontrol ping</pre></div>
+            <p>Check a daemon's status and restart if needed:</p>
+            <div class="code-block"><pre>sudo service slurmd status
+sudo service slurmd restart</pre></div>
+
+            <h3>Configuration Files</h3>
+            <p>
+              Slurm is configured through files in <code>/etc/slurm/</code>:
+            </p>
+            <ul>
+              <li><code>slurm.conf</code> &mdash; overall cluster configuration</li>
+              <li><code>gres.conf</code> &mdash; generic resource (GPU) definitions</li>
+              <li><code>slurmdbd.conf</code> &mdash; database configuration</li>
+            </ul>
+            <div class="callout callout-danger">
+              <span class="material-symbols-outlined">warning</span>
+              <div>
+                These files <strong>must be identical on all nodes and controllers</strong> for Slurm daemons
+                to boot properly. Always use the config push script after editing (see
+                <a href="#config-update">Config Update Procedure</a>).
+              </div>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="managing-nodes">Managing Nodes</h2>
+            <p>
+              Each node is defined in both <code>slurm.conf</code> and <code>gres.conf</code>.
+              Example for <code>cs-gpu1</code>:
+            </p>
+            <div class="code-block">
+              <span class="code-label">slurm.conf</span>
+              <pre>NodeName=cs-gpu1 Weight=2 Sockets=2 CoresPerSocket=8 ThreadsPerCore=2 RealMemory=256000 Gres=gpu:titan_xp:3 State=UNKNOWN</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">gres.conf</span>
+              <pre>NodeName=cs-gpu1 Name=gpu Type=titan_xp File=/dev/nvidia[0-2]</pre>
+            </div>
+            <p>The <code>Weight</code> biases job placement &mdash; lower weight nodes are preferred first.</p>
+
+            <h3>Node States</h3>
+            <div class="table-wrap">
+              <table style="min-width:450px">
+                <thead><tr><th>State</th><th>Meaning</th></tr></thead>
+                <tbody>
+                  <tr><td><code>IDLE</code></td><td>Available, no jobs running</td></tr>
+                  <tr><td><code>MIXED</code></td><td>Some resources in use, some available</td></tr>
+                  <tr><td><code>ALLOCATED</code></td><td>All resources in use</td></tr>
+                  <tr><td><code>DOWN</code></td><td>Unavailable (hardware issue, admin action)</td></tr>
+                  <tr><td><code>DRAIN</code> / <code>DRNG</code></td><td>No new jobs scheduled; <code>DRNG</code> = existing jobs still running</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="code-block">
+              <span class="code-label">Check node status</span>
+              <pre>scontrol show node cs-venus-07</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">Drain a node for maintenance (graceful)</span>
+              <pre>scontrol update node=cs-venus-07 state=DRAIN reason="hardware maintenance"</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">Bring a node back online</span>
+              <pre>scontrol update node=cs-venus-07 state=RESUME</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">Take a node down immediately</span>
+              <pre>scontrol update node=cs-venus-07 state=DOWN reason="urgent repair"</pre>
+            </div>
+
+            <h3>Adding a New Node</h3>
+            <ol>
+              <li>Add the node definition to <code>slurm.conf</code> and <code>gres.conf</code>.</li>
+              <li>Add the node name to the partition node lists in <code>slurm.conf</code>.</li>
+              <li>Follow the <a href="#config-update">config update procedure</a>.</li>
+            </ol>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="managing-accounts">Managing Group Accounts</h2>
+            <p>
+              Labs that contribute nodes are allotted GPU use proportional to their contribution. Limits are
+              managed through <code>sacctmgr</code>.
+            </p>
+            <div class="code-block">
+              <span class="code-label">Create a new group account</span>
+              <pre>sudo sacctmgr add account &lt;group_name&gt;</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">Set or modify GPU limits for a group</span>
+              <pre>sudo sacctmgr modify account name=&lt;group_name&gt; set GrpTRES=gres/gpu=&lt;num_gpus&gt;</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">View current account settings</span>
+              <pre>sacctmgr show associations</pre>
+            </div>
+
+            <h3>Preemption</h3>
+            <p>
+              Users can run jobs on nodes owned by other groups. If the owning group needs those resources,
+              the other group's jobs will be preempted (cancelled) automatically. This is configured in
+              <code>slurm.conf</code>:
+            </p>
+            <div class="code-block"><pre>PreemptMode=cancel
+PreemptType=preempt/qos</pre></div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="managing-users">Managing Users</h2>
+            <div class="code-block">
+              <span class="code-label">Add a user to a group account</span>
+              <pre>sudo sacctmgr add user &lt;username&gt; DefaultAccount=&lt;group_name&gt;</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">Move a user to a different group</span>
+              <pre>sudo sacctmgr remove user name=&lt;username&gt;
+sudo sacctmgr add user &lt;username&gt; DefaultAccount=&lt;new_group_name&gt;</pre>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="managing-jobs">Managing Jobs</h2>
+            <p>
+              When a user reports their job isn't running, check the job details for the reason:
+            </p>
+            <div class="code-block"><pre>scontrol show job &lt;jobid&gt;</pre></div>
+            <p>Common reasons: group GPU cap reached, requested resources unavailable, node in DRAIN state.</p>
+            <p>Admins can cancel any user's job:</p>
+            <div class="code-block"><pre>sudo scancel &lt;jobid&gt;</pre></div>
+
+            <h3>OOM Kills</h3>
+            <p>
+              Users sometimes have jobs killed by the kernel's out-of-memory killer on an overloaded node.
+              This isn't transparent to users. Check the syslogs:
+            </p>
+            <div class="code-block"><pre>sudo cat /var/log/syslog | grep "Out of memory: Kill process"</pre></div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="config-update">Config Update Procedure</h2>
+            <p>Follow these steps after editing any Slurm config file:</p>
+            <ol>
+              <li>SSH into solar and elevate to root:
+                <div class="code-block"><pre>sudo su -</pre></div>
+              </li>
+              <li>Verify <code>/etc/slurm/*.conf</code> files are correct.</li>
+              <li><code>cd /root/manage-cluster/</code></li>
+              <li>If a new node was added, update the <code>nodes</code> file with the node name.</li>
+              <li>Push configs to all nodes and restart Slurm:
+                <div class="code-block"><pre>./push-slurmconfigs.sh
+./restart-slurm.sh</pre></div>
+              </li>
+              <li>Verify everything is online:
+                <div class="code-block"><pre>sinfo</pre></div>
+              </li>
+            </ol>
+            <div class="callout callout-danger">
+              <span class="material-symbols-outlined">warning</span>
+              <div>Tread very carefully when operating as root. You have the power to disrupt the entire cluster.</div>
+            </div>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="node-deployment">Node Deployment</h2>
+            <p>Deploying a new node involves two stages: hardware/OS setup (done by CS ITS) and Slurm configuration (done by admins).</p>
+
+            <h3>CS ITS Responsibilities</h3>
+            <ul>
+              <li>Hardware installation, OS (Ubuntu 24.04), networking, and access configuration.</li>
+              <li>Puppet setup: edit <code>cs_gpu_node.pp</code> to add settings for the new node.</li>
+              <li>Puppet handles: private network, firewall, SSH keys, NFS mounts (<code>/home</code>, <code>/project</code>, <code>/datasets</code>), Slurm package installation (unconfigured).</li>
+            </ul>
+
+            <h3>Admin Responsibilities</h3>
+            <ol>
+              <li>Add the node to <code>slurm.conf</code> and <code>gres.conf</code> (see <a href="#managing-nodes">Managing Nodes</a>).</li>
+              <li>Add the node to partition node lists.</li>
+              <li>Follow the <a href="#config-update">config update procedure</a>.</li>
+              <li>Verify with <code>sinfo</code> and run a test job on the node.</li>
+            </ol>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="ansible">Ansible</h2>
+            <p>
+              The cluster configuration is managed via Ansible, based on the SkyNet cluster setup. The
+              playbooks are in the
+              <a href="https://cs-git-research.cs.surrey.sfu.ca/cs-gpu-cluster/sfu-skynet-ansible" target="_blank" rel="noreferrer">ansible repo</a>.
+            </p>
+            <p>To deploy system packages across nodes:</p>
+            <div class="code-block">
+              <pre>ssh -p24 hpc-ansy@solar.cs.sfu.ca
+cd ~/sfu-skynet-ansible
+ansible-playbook sfu.yml -i hosts.cfg</pre>
+            </div>
+            <p>Ask an existing admin for the <code>hpc-ansy</code> password via <a href="https://secret.its.sfu.ca/" target="_blank" rel="noreferrer">secret.its.sfu.ca</a>.</p>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="cgroups">Cgroups</h2>
+            <p>
+              Cgroups allow Slurm to enforce resource limits at the OS level. This prevents users from
+              bypassing Slurm to use more GPUs than allocated, overrunning RAM, or creating runaway processes
+              that could compromise other jobs or take down a node.
+            </p>
+            <p>References:</p>
+            <ul>
+              <li><a href="https://slurm.schedmd.com/cgroups.html" target="_blank" rel="noreferrer">Slurm + Cgroups documentation</a></li>
+              <li><a href="https://slurm.schedmd.com/cgroup.conf.html" target="_blank" rel="noreferrer">cgroup.conf reference</a></li>
+              <li><a href="https://opensource.com/article/20/10/cgroups" target="_blank" rel="noreferrer">Intro to cgroups</a></li>
+            </ul>
+          </section>
+
+          <section class="doc-section">
+            <h2 id="references">Useful References</h2>
+            <ul>
+              <li><a href="https://slurm.schedmd.com/SLUG19/Troubleshooting.pdf" target="_blank" rel="noreferrer">Slurm Troubleshooting Presentation</a></li>
+              <li><a href="https://wiki.fysik.dtu.dk/niflheim/Slurm_accounting" target="_blank" rel="noreferrer">Guide for Slurm Accounting</a></li>
+              <li><a href="http://optimus.cc.gatech.edu/wiki/Skynet-Administration" target="_blank" rel="noreferrer">SkyNet Administration Wiki</a> (Solar is modeled after SkyNet)</li>
+              <li>Firewall config for saturn: <code>/etc/ipfw.rules</code> (apply with <code>/etc/rc.d/ipfw restart</code>)</li>
+            </ul>
+          </section>
+
+          <footer class="page-footer">
+            <span>SOLAR Cluster Documentation &mdash; SFU CS</span>
+            <div class="prev-next">
+              <a href="./faq.html"><span class="material-symbols-outlined">arrow_back</span> FAQ</a>
+            </div>
+          </footer>
+        </div>
+      </main>
+    </div>
+    <div class="search-overlay">
+      <div class="search-box">
+        <div class="search-input-row">
+          <span class="material-symbols-outlined">search</span>
+          <input class="search-input" type="text" placeholder="Search documentation..." autocomplete="off" />
+          <kbd class="search-esc" style="cursor:pointer">Esc</kbd>
+        </div>
+        <div class="search-results"></div>
+      </div>
+    </div>
+    <script src="../script.js"></script>
+  </body>
+</html>

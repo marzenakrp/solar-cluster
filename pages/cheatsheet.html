@@ -81,6 +81,12 @@
             <li><a data-nav="faq" href="./faq.html"><span class="material-symbols-outlined">help</span> FAQ</a></li>
           </ul>
         </div>
+        <div class="sidebar-section">
+          <div class="sidebar-heading">Administration</div>
+          <ul class="sidebar-links">
+            <li><a data-nav="admin" href="./admin.html"><span class="material-symbols-outlined">admin_panel_settings</span> Admin Guide</a></li>
+          </ul>
+        </div>
         <div class="sidebar-toc">
           <div class="sidebar-heading">On this page</div>
           <ul class="toc-list" id="toc-list"></ul>
@@ -131,9 +137,9 @@ ssh cs-venus-08 -p24</pre>
           </section>
 
           <section class="doc-section">
-            <h2 id="sbatch-template">sbatch Template</h2>
+            <h2 id="sbatch-template">sbatch Templates</h2>
             <div class="code-block">
-              <span class="code-label">my_job.sh</span>
+              <span class="code-label">Single GPU job (no srun needed)</span>
               <pre>#!/bin/bash
 #SBATCH -J job_name
 #SBATCH --gres=gpu:1
@@ -145,7 +151,26 @@ ssh cs-venus-08 -p24</pre>
 source ~/miniconda3/etc/profile.d/conda.sh
 conda activate my_env
 
-srun python train.py</pre>
+python train.py</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">Multi-GPU job (launch depends on your code)</span>
+              <pre>#!/bin/bash
+#SBATCH -J multi_gpu
+#SBATCH --gres=gpu:4
+#SBATCH --cpus-per-task=16
+#SBATCH --mem=128G
+#SBATCH --time=0-08:00
+#SBATCH --output=%N-%j.out
+
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate my_env
+
+# If code handles multi-GPU internally (vLLM, HF, etc.):
+python run.py --tensor-parallel-size 4
+
+# If using PyTorch DDP:
+torchrun --nproc_per_node=4 train_ddp.py</pre>
             </div>
           </section>
 

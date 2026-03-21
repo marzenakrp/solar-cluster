@@ -49,6 +49,7 @@ const SEARCH_INDEX = [
   { title: "tmux & Screen", section: "Guides", keywords: "tmux screen terminal multiplexer session detach attach pane window", href: "tmux.html" },
   { title: "Quick Reference", section: "Guides", keywords: "cheatsheet cheat sheet quick reference commands template sbatch salloc gpu storage", href: "cheatsheet.html" },
   { title: "FAQ & Troubleshooting", section: "Help", keywords: "faq frequently asked questions troubleshooting out of memory oom error cancelled job preemption help rsync scp cedar fir globus transfer", href: "faq.html" },
+  { title: "Admin Guide", section: "Administration", keywords: "admin administrator sacctmgr scontrol slurm config node drain resume add user group account ansible cgroups deployment puppet", href: "admin.html" },
 ];
 
 function initSearch() {
