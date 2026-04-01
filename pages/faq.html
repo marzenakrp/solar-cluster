@@ -222,18 +222,14 @@ squeue -o "%u %a %N %b %t" # Active jobs</pre></div>
 
             <div class="faq-item">
               <button class="faq-question">
-                I get "out of memory" errors even though I requested enough memory
+                I get "out of memory" errors with srun even though I requested enough memory
                 <span class="material-symbols-outlined">expand_more</span>
               </button>
               <div class="faq-answer"><div class="faq-answer-inner">
                 <p>
-                  This happens because <code>srun</code> inherits process limits from the login node's shell.
-                  Run this command before your <code>srun</code> call:
-                </p>
-                <div class="code-block"><pre>ulimit -Su unlimited</pre></div>
-                <p>
-                  Also, <strong>always specify <code>--mem</code> explicitly</strong> in your Slurm commands.
-                  Slurm will still enforce limits and kill your job if you exceed the requested amount.
+                  This issue was resolved in August 2024. If you still encounter it,
+                  <strong>always specify <code>--mem</code> explicitly</strong> in your Slurm commands.
+                  Slurm enforces limits and will kill your job if you exceed the requested amount.
                 </p>
               </div></div>
             </div>

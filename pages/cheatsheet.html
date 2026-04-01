@@ -147,6 +147,8 @@ ssh cs-venus-08 -p24</pre>
 #SBATCH --mem=16G
 #SBATCH --time=0-08:00
 #SBATCH --output=%N-%j.out
+#SBATCH --mail-type=END,FAIL
+#SBATCH --mail-user=you@sfu.ca
 
 source ~/miniconda3/etc/profile.d/conda.sh
 conda activate my_env
@@ -177,16 +179,16 @@ torchrun --nproc_per_node=4 train_ddp.py</pre>
           <section class="doc-section">
             <h2 id="gpu-types">GPU Types</h2>
             <div class="table-wrap">
-              <table style="min-width:400px">
-                <thead><tr><th>Slurm Name</th><th>VRAM</th><th>Nodes</th></tr></thead>
+              <table style="min-width:550px">
+                <thead><tr><th>Slurm Name</th><th>VRAM</th><th>Precisions</th><th>Nodes</th></tr></thead>
                 <tbody>
-                  <tr><td><code>a100</code></td><td>80 GB</td><td>venus-08</td></tr>
-                  <tr><td><code>a40</code></td><td>48 GB</td><td>venus-07, 09&ndash;11, 13&ndash;14</td></tr>
-                  <tr><td><code>l40s</code></td><td>48 GB</td><td>venus-15&ndash;18</td></tr>
-                  <tr><td><code>a6000</code></td><td>48 GB</td><td>venus-12</td></tr>
-                  <tr><td><code>a5000</code></td><td>24 GB</td><td>venus-05&ndash;06</td></tr>
-                  <tr><td><code>rtx_6000</code></td><td>24 GB</td><td>venus-01</td></tr>
-                  <tr><td><code>2080ti</code></td><td>11 GB</td><td>venus-02&ndash;03</td></tr>
+                  <tr><td><code>a100</code></td><td>80 GB</td><td>FP64, FP32, TF32, BF16, FP16, INT8</td><td>venus-08</td></tr>
+                  <tr><td><code>a40</code></td><td>48 GB</td><td>FP32, TF32, BF16, FP16, INT8</td><td>venus-07, 09&ndash;11, 13&ndash;14</td></tr>
+                  <tr><td><code>l40s</code></td><td>48 GB</td><td>FP32, TF32, BF16, FP16, FP8, INT8</td><td>venus-15&ndash;18</td></tr>
+                  <tr><td><code>a6000</code></td><td>48 GB</td><td>FP32, TF32, BF16, FP16, INT8</td><td>venus-12</td></tr>
+                  <tr><td><code>a5000</code></td><td>24 GB</td><td>FP32, TF32, BF16, FP16, INT8</td><td>venus-05&ndash;06</td></tr>
+                  <tr><td><code>rtx_6000</code></td><td>24 GB</td><td>FP32, FP16, INT8</td><td>venus-01</td></tr>
+                  <tr><td><code>2080ti</code></td><td>11 GB</td><td>FP32, FP16, INT8</td><td>venus-02&ndash;03</td></tr>
                 </tbody>
               </table>
             </div>

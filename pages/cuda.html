@@ -182,18 +182,26 @@
               are available and performance characteristics:
             </p>
             <div class="table-wrap">
-              <table style="min-width:500px">
-                <thead><tr><th>GPU</th><th>Architecture</th><th>Compute Capability</th><th>Key Features</th></tr></thead>
+              <table style="min-width:650px">
+                <thead><tr><th>GPU</th><th>Architecture</th><th>Compute Capability</th><th>VRAM</th><th>Supported Precisions</th></tr></thead>
                 <tbody>
-                  <tr><td>RTX 2080 Ti</td><td>Turing</td><td>7.5</td><td>Tensor cores, FP16</td></tr>
-                  <tr><td>Quadro RTX 6000</td><td>Turing</td><td>7.5</td><td>24 GB VRAM, ECC</td></tr>
-                  <tr><td>RTX A5000</td><td>Ampere</td><td>8.6</td><td>24 GB VRAM, TF32</td></tr>
-                  <tr><td>A40</td><td>Ampere</td><td>8.6</td><td>48 GB VRAM, TF32</td></tr>
-                  <tr><td>RTX A6000</td><td>Ampere</td><td>8.6</td><td>48 GB VRAM, ECC</td></tr>
-                  <tr><td>A100</td><td>Ampere</td><td>8.0</td><td>80 GB VRAM, NVLink, BF16, TF32</td></tr>
-                  <tr><td>L40S</td><td>Ada Lovelace</td><td>8.9</td><td>48 GB VRAM, FP8, TF32</td></tr>
+                  <tr><td>RTX 2080 Ti</td><td>Turing</td><td>7.5</td><td>11 GB</td><td>FP32, FP16, INT8</td></tr>
+                  <tr><td>Quadro RTX 6000</td><td>Turing</td><td>7.5</td><td>24 GB</td><td>FP32, FP16, INT8</td></tr>
+                  <tr><td>RTX A5000</td><td>Ampere</td><td>8.6</td><td>24 GB</td><td>FP32, TF32, BF16, FP16, INT8</td></tr>
+                  <tr><td>A40</td><td>Ampere</td><td>8.6</td><td>48 GB</td><td>FP32, TF32, BF16, FP16, INT8</td></tr>
+                  <tr><td>RTX A6000</td><td>Ampere</td><td>8.6</td><td>48 GB</td><td>FP32, TF32, BF16, FP16, INT8</td></tr>
+                  <tr><td>A100</td><td>Ampere</td><td>8.0</td><td>80 GB</td><td>FP64, FP32, TF32, BF16, FP16, INT8, INT4</td></tr>
+                  <tr><td>L40S</td><td>Ada Lovelace</td><td>8.9</td><td>48 GB</td><td>FP32, TF32, BF16, FP16, FP8, INT8</td></tr>
                 </tbody>
               </table>
+            </div>
+            <div class="callout callout-info">
+              <span class="material-symbols-outlined">lightbulb</span>
+              <div>
+                <strong>Turing GPUs</strong> (2080 Ti, RTX 6000) support FP16 via tensor cores but
+                <strong>do not</strong> support BF16 or TF32. If your code defaults to BF16, it will
+                fall back to FP32 on these cards. Use <code>dtype=torch.float16</code> explicitly.
+              </div>
             </div>
           </section>
 
@@ -219,8 +227,10 @@ for data, target in dataloader:
             <div class="callout callout-success">
               <span class="material-symbols-outlined">tips_and_updates</span>
               <div>
-                A100 and L40S GPUs support <strong>BF16</strong> natively, which avoids the need for loss
-                scaling. Use <code>torch.bfloat16</code> on these GPUs for simpler mixed precision training.
+                All Ampere and newer GPUs (A5000, A40, A6000, A100, L40S) support <strong>BF16</strong>
+                natively, which avoids the need for loss scaling. Use <code>torch.bfloat16</code>
+                on these GPUs for simpler mixed precision training. Turing GPUs (2080 Ti, RTX 6000)
+                only support FP16 mixed precision and require a <code>GradScaler</code>.
               </div>
             </div>
           </section>

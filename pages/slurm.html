@@ -359,6 +359,40 @@ tail -f cs-venus-07-12345.out
 # Cancel a job
 scancel &lt;job_id&gt;</pre>
             </div>
+
+            <h3>Job notifications</h3>
+            <p>
+              Slurm can send email notifications when a job starts, finishes, or fails. Add these
+              directives to your sbatch script:
+            </p>
+            <div class="code-block">
+              <span class="code-label">Email notifications</span>
+              <pre>#SBATCH --mail-type=BEGIN,END,FAIL   # When to notify (or use ALL)
+#SBATCH --mail-user=you@sfu.ca       # Your email address</pre>
+            </div>
+            <p>Available <code>--mail-type</code> values:</p>
+            <div class="table-wrap">
+              <table style="min-width:350px">
+                <thead><tr><th>Value</th><th>Notifies when</th></tr></thead>
+                <tbody>
+                  <tr><td><code>BEGIN</code></td><td>Job starts running</td></tr>
+                  <tr><td><code>END</code></td><td>Job finishes (success or failure)</td></tr>
+                  <tr><td><code>FAIL</code></td><td>Job fails or is cancelled</td></tr>
+                  <tr><td><code>REQUEUE</code></td><td>Job is requeued (e.g., after preemption)</td></tr>
+                  <tr><td><code>ALL</code></td><td>All of the above</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="callout callout-info">
+              <span class="material-symbols-outlined">lightbulb</span>
+              <div>
+                <strong>Get Slack notifications for your jobs:</strong> Slack channels can have a unique
+                email address that posts incoming emails as messages. In a Slack channel, open
+                <em>Settings &rarr; Integrations &rarr; Send emails to this channel</em> to get the
+                address, then use it as your <code>--mail-user</code>. This way, job start/finish/fail
+                alerts appear directly in Slack.
+              </div>
+            </div>
           </section>
 
           <!-- Multi-GPU -->
@@ -435,6 +469,7 @@ sinfo -o "%N %G"</pre>
               <li><strong>Do not use <code>nohup</code></strong> to run scripts &mdash; use <code>sbatch</code>. Jobs without an assigned user may be terminated.</li>
               <li><strong>Do not redefine</strong> the <code>SLURM_*</code> environment variables that Slurm sets.</li>
               <li><strong>Do not poll Slurm in tight loops</strong> (e.g., <code>watch -n1 squeue</code>).</li>
+              <li><strong>Do not use <code>--qos=overcap</code></strong> &mdash; this option is no longer available on SOLAR.</li>
               <li><strong>Always specify <code>--mem</code></strong> explicitly. The default may change and break your jobs.</li>
               <li>If <code>scancel</code> leaves a job in <code>CG</code> (completing) state for more than a few minutes, log out and back in.</li>
             </ul>
@@ -445,7 +480,10 @@ sinfo -o "%N %G"</pre>
             <h2 id="advanced">Advanced Examples</h2>
             <p>Links to more advanced Slurm patterns:</p>
             <ul>
-              <li><a href="https://github.com/skynet-examples/overcap" target="_blank" rel="noreferrer">Handling job preemption (interrupt &amp; resume)</a></li>
+              <li>
+                <a href="https://github.com/skynet-examples/overcap" target="_blank" rel="noreferrer">Handling job preemption (interrupt &amp; resume)</a>
+                <em>(legacy example; ignore old <code>overcap</code>/<code>--qos=overcap</code> parts)</em>
+              </li>
               <li><a href="https://github.com/skynet-examples/ddp-slurm" target="_blank" rel="noreferrer">PyTorch DDP multi-node jobs</a></li>
             </ul>
           </section>
