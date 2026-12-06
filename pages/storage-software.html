@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Storage & Software | SOLAR Cluster Docs</title>
+    <title>Storage &amp; Software | SOLAR Cluster Docs</title>
     <link rel="stylesheet" href="../styles.css" />
   </head>
   <body data-page="storage">
@@ -62,8 +62,8 @@
         <div class="sidebar-section">
           <div class="sidebar-heading">Environment</div>
           <ul class="sidebar-links">
-            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
-            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage &amp; Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA &amp; Drivers</a></li>
           </ul>
         </div>
         <div class="sidebar-section">
@@ -71,7 +71,7 @@
           <ul class="sidebar-links">
             <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
             <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
-            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux &amp; Screen</a></li>
             <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
           </ul>
         </div>
@@ -96,13 +96,13 @@
       <main class="content">
         <div class="content-inner">
           <nav class="breadcrumbs">
-            <a href="../index.html">Home</a> <span class="sep">›</span> Storage & Software
+            <a href="../index.html">Home</a> <span class="sep">&rsaquo;</span> Storage &amp; Software
           </nav>
 
-          <h1 class="page-title">Storage & Software</h1>
+          <h1 class="page-title">Storage &amp; Software</h1>
           <p class="page-subtitle">
-            Choose the correct storage target for your use case, and maintain your own software environments
-            for reproducibility and portability.
+            Choose the right filesystem for your workload, transfer data efficiently, and manage Python environments,
+            RCG modules, and Singularity containers.
           </p>
 
           <section class="doc-section">
@@ -110,32 +110,32 @@
             <div class="table-wrap">
               <table style="min-width:650px">
                 <thead>
-                  <tr><th>Path</th><th>Purpose</th><th>Scope</th><th>Notes</th></tr>
+                  <tr><th>Path</th><th>Purpose</th><th>Scope &amp; Filesystem</th><th>Notes</th></tr>
                 </thead>
                 <tbody>
                   <tr>
                     <td><code>/home/&lt;username&gt;</code></td>
-                    <td>Code, configs, small files</td>
-                    <td>Per-node (separate on each node)</td>
-                    <td>30 GB quota</td>
+                    <td>Code, configs, Python environments</td>
+                    <td>Cluster-wide (BeeGFS, 30 TB shared)</td>
+                    <td>Shared across login &amp; all compute nodes; keep lightweight (no large datasets)</td>
                   </tr>
                   <tr>
                     <td><code>/project/&lt;lab_name&gt;</code></td>
-                    <td>Shared lab data, models</td>
-                    <td>Cluster-wide (NFS)</td>
+                    <td>Shared lab data, checkpoints, models</td>
+                    <td>Cluster-wide (NFS4 on <code>saturn</code>, 100 TB)</td>
                     <td>Read/write for lab members</td>
                   </tr>
                   <tr>
-                    <td><code>/project/datasets</code></td>
-                    <td>Shared datasets</td>
-                    <td>Cluster-wide (NFS)</td>
-                    <td>Read-only; admins move datasets here</td>
+                    <td><code>/datasets</code></td>
+                    <td>Shared cluster datasets (<code>external/</code>, <code>internal/</code>, <code>released/</code>)</td>
+                    <td>Cluster-wide (NFS4 on <code>saturn</code>, 100 TB)</td>
+                    <td>Also check <code>/project/datasets</code> for legacy datasets</td>
                   </tr>
                   <tr>
                     <td><code>/localscratch/&lt;username&gt;</code></td>
-                    <td>Active experiment data</td>
-                    <td>Node-local SSD</td>
-                    <td>Fast I/O; auto-created for users; clean up after use</td>
+                    <td>Fast active experiment data &amp; caches</td>
+                    <td>Node-local SSD (compute nodes only)</td>
+                    <td>Auto-created (<code>chmod 700</code>); exported as <code>$SLURM_TMPDIR</code>; clean up after use</td>
                   </tr>
                 </tbody>
               </table>
@@ -144,9 +144,10 @@
             <div class="callout callout-danger">
               <span class="material-symbols-outlined">warning</span>
               <div>
-                <strong>Do not download datasets into your home directory.</strong>
-                Check <code>/project/datasets</code> first. If a dataset isn't there, download to
-                <code>/project/&lt;lab_name&gt;/</code> and ask an admin to move it to the shared datasets folder.
+                <strong>Do not download large datasets into <code>/home</code>.</strong>
+                Check <code>/datasets</code> (and <code>/project/datasets</code>) first. If a dataset isn't there,
+                download it to <code>/project/&lt;lab_name&gt;/</code> and ask an admin if it should be shared in
+                <code>/datasets/external/</code>.
               </div>
             </div>
 
@@ -154,19 +155,20 @@
               <span class="material-symbols-outlined">lightbulb</span>
               <div>
                 For I/O-heavy workloads (image datasets, frequent small reads), copy data to
-                <code>/localscratch/&lt;username&gt;/</code> on the target node. Local SSD is significantly
-                faster than NFS. Remember to clean up afterwards.
+                <code>/localscratch/$USER/</code> on the compute node. Slurm's task prolog automatically exports
+                <code>SLURM_TMPDIR=/localscratch/$USER</code> and <code>XDG_CACHE_HOME=/localscratch/$USER/.cache</code>
+                so caches (Hugging Face, pip, PyTorch Hub, etc.) stay off network storage. Note that
+                <code>/localscratch</code> is <strong>only on compute nodes</strong> (not on <code>solar.cs.sfu.ca</code>).
               </div>
             </div>
 
             <h3>NFS Group Access</h3>
             <p>
-              The shared storage paths (<code>/project/</code>) are mounted via
-              <a href="https://en.wikipedia.org/wiki/Network_File_System" target="_blank" rel="noreferrer">NFS</a>
-              (Network File System), which makes them accessible from all nodes. NFS has a limit of 16 groups
-              per user. If <code>/project/&lt;lab_name&gt;</code> isn't accessible even though <code>groups</code>
-              shows correct membership, run <code>newgrp &lt;group&gt;</code> to refresh your active group for
-              the current session.
+              The shared storage paths (<code>/project/</code> and <code>/datasets/</code>) are mounted via
+              <a href="https://en.wikipedia.org/wiki/Network_File_System" target="_blank" rel="noreferrer">NFS</a>,
+              which has a limit of 16 groups per user. If <code>/project/&lt;lab_name&gt;</code> isn't accessible
+              even though <code>groups</code> shows correct membership, run <code>newgrp &lt;group&gt;</code> to
+              refresh your active group for the current session.
             </p>
           </section>
 
@@ -174,19 +176,18 @@
             <h2 id="transfer">File Transfers</h2>
             <p>
               <a href="https://linux.die.net/man/1/rsync" target="_blank" rel="noreferrer"><code>rsync</code></a>
-              is a command-line tool for efficiently transferring and synchronizing files between machines.
-              Unlike <code>scp</code> (secure copy), rsync only transfers the <em>differences</em> between
-              source and destination, making it faster for repeated transfers and resumable if interrupted.
-              It also puts less I/O load on the servers.
+              only transfers the <em>differences</em> between source and destination, making it faster, resumable,
+              and lighter on server I/O than <code>scp</code>. Because SOLAR listens on SSH port <strong>24</strong>,
+              include <code>-e "ssh -p24"</code> (or configure <code>Host solar</code> in <code>~/.ssh/config</code>):
             </p>
 
             <div class="code-block">
               <span class="code-label">Upload to cluster</span>
-              <pre>rsync -azh --info=progress2 ./local_data/ &lt;id&gt;@solar.cs.sfu.ca:/project/&lt;lab&gt;/data/</pre>
+              <pre>rsync -azh --info=progress2 -e "ssh -p24" ./local_data/ &lt;id&gt;@solar.cs.sfu.ca:/project/&lt;lab&gt;/data/</pre>
             </div>
             <div class="code-block">
               <span class="code-label">Download from cluster</span>
-              <pre>rsync -azh --info=progress2 &lt;id&gt;@solar.cs.sfu.ca:/project/&lt;lab&gt;/results/ ./results/</pre>
+              <pre>rsync -azh --info=progress2 -e "ssh -p24" &lt;id&gt;@solar.cs.sfu.ca:/project/&lt;lab&gt;/results/ ./results/</pre>
             </div>
 
             <h3>rsync Flags Explained</h3>
@@ -195,85 +196,99 @@
                 <thead><tr><th>Flag</th><th>Meaning</th></tr></thead>
                 <tbody>
                   <tr><td><code>-a</code></td><td>Archive mode: preserves permissions, timestamps, symlinks, and recurses into directories.</td></tr>
-                  <tr><td><code>-z</code></td><td>Compress data during transfer (reduces bandwidth usage).</td></tr>
-                  <tr><td><code>-h</code></td><td>Human-readable output (e.g., shows sizes in MB/GB).</td></tr>
-                  <tr><td><code>--info=progress2</code></td><td>Show overall transfer progress. Use <code>-P</code> if <code>--info=progress2</code> is not available.</td></tr>
-                  <tr><td><code>--delete</code></td><td>(Optional) Remove files at the destination that no longer exist at the source.</td></tr>
+                  <tr><td><code>-z</code></td><td>Compress data during transfer (omit <code>-z</code> for already-compressed archives like <code>.tar.gz</code>, <code>.zip</code>, or images).</td></tr>
+                  <tr><td><code>-h</code></td><td>Human-readable output (MB/GB).</td></tr>
+                  <tr><td><code>--info=progress2</code></td><td>Overall transfer progress (use <code>-P</code> on older rsync versions).</td></tr>
+                  <tr><td><code>--delete</code></td><td>(Optional) Remove files at destination that no longer exist at source.</td></tr>
                 </tbody>
               </table>
             </div>
-            <div class="callout callout-info">
-              <span class="material-symbols-outlined">lightbulb</span>
-              <div>
-                Since SOLAR uses SSH port 24, add <code>-e "ssh -p24"</code> to your rsync command when
-                transferring directly:
-                <code>rsync -azh -e "ssh -p24" ./data/ &lt;id&gt;@solar.cs.sfu.ca:/project/&lt;lab&gt;/</code>
-              </div>
-            </div>
 
-            <h3>Transfers to/from DRAC Clusters (Cedar, FIR)</h3>
+            <h3>Transfers to/from DRAC Clusters (Fir)</h3>
             <p>
-              Many SFU researchers also use national HPC clusters operated by the
+              Many SFU researchers also use national HPC systems operated by the
               <a href="https://alliancecan.ca/" target="_blank" rel="noreferrer">Digital Research Alliance of Canada</a>
-              (formerly Compute Canada). The two most relevant clusters are:
+              (DRAC, formerly Compute Canada), especially
+              <strong><a href="https://docs.alliancecan.ca/wiki/Fir" target="_blank" rel="noreferrer">Fir</a></strong>
+              (hosted at SFU, the successor to Cedar). Transfer data using <code>rsync</code> from SOLAR or via
+              <a href="https://docs.alliancecan.ca/wiki/Globus" target="_blank" rel="noreferrer"><strong>Globus</strong></a>
+              for very large datasets:
             </p>
-            <ul>
-              <li><strong><a href="https://docs.alliancecan.ca/wiki/Cedar" target="_blank" rel="noreferrer">Cedar</a></strong>
-                &mdash; located at SFU, a general-purpose cluster with large GPU and CPU partitions.</li>
-              <li><strong><a href="https://docs.alliancecan.ca/wiki/FIR" target="_blank" rel="noreferrer">FIR</a></strong>
-                &mdash; a newer DRAC cluster also hosted at SFU, designed as a next-generation replacement with
-                updated hardware. See the
-                <a href="https://docs.alliancecan.ca/wiki/FIR" target="_blank" rel="noreferrer">FIR documentation</a>
-                for access and specifications.</li>
-            </ul>
-            <p>You can transfer data between SOLAR and these clusters using rsync or Globus:</p>
             <div class="code-block">
-              <span class="code-label">rsync from Cedar to SOLAR</span>
-              <pre>rsync -azh --info=progress2 &lt;user&gt;@cedar.computecanada.ca:/scratch/&lt;user&gt;/data/ /project/&lt;lab&gt;/data/</pre>
+              <span class="code-label">rsync from Fir to SOLAR (run on SOLAR)</span>
+              <pre>rsync -azh --info=progress2 &lt;user&gt;@fir.alliancecan.ca:/scratch/&lt;user&gt;/data/ /project/&lt;lab&gt;/data/</pre>
             </div>
-            <p>
-              <a href="https://www.globus.org/" target="_blank" rel="noreferrer"><strong>Globus</strong></a>
-              is a web-based file transfer service optimized for large research datasets. It handles
-              authentication, retries, and parallelism automatically, and works well for very large transfers
-              between institutional clusters. Both Cedar and FIR have Globus endpoints. See the
-              <a href="https://docs.alliancecan.ca/wiki/Globus" target="_blank" rel="noreferrer">DRAC Globus guide</a>
-              for setup instructions.
-            </p>
           </section>
 
           <section class="doc-section">
-            <h2 id="software">Software & Environments</h2>
+            <h2 id="software">Software, Modules &amp; Containers</h2>
             <p>
-              SOLAR does not maintain central installs of ML frameworks. Install your own versions in a
-              conda or virtualenv environment. This gives you full control over versions and dependencies.
+              For Python ML stacks (PyTorch, JAX, vLLM, etc.), install your own environment in <code>/home/$USER</code>
+              using Miniconda, venv, or <code>uv</code>. Because <code>/home</code> is shared across all nodes via BeeGFS,
+              environments created on the login node are automatically available on every compute node.
             </p>
 
-            <h3>Miniconda Setup</h3>
+            <h3>Environment Modules (CVMFS / SFU RCG)</h3>
+            <p>
+              SOLAR mounts SFU Research Computing Group (RCG) environment modules via CVMFS, providing CUDA toolkits
+              (11.8 through 13.0), cuDNN, TensorRT, MATLAB, Blender, CPLEX, and more:
+            </p>
             <div class="code-block">
-              <span class="code-label">Install miniconda and create a PyTorch environment</span>
+              <span class="code-label">Browse and load system modules</span>
+              <pre>module avail
+module load LIB/CUDA/12.8
+module load LIB/CUDNN/9.11.0-CUDA12
+nvcc --version</pre>
+            </div>
+
+            <h3>Miniconda + PyTorch Setup</h3>
+            <div class="callout callout-info">
+              <span class="material-symbols-outlined">lightbulb</span>
+              <div>
+                PyTorch deprecated official conda packages in favor of <code>pip</code> wheels. Installing PyTorch via
+                <code>pip</code> with <code>cu128</code> supports <strong>all</strong> Turing, Ampere, Ada Lovelace,
+                and <strong>Blackwell</strong> (<code>cs-venus-05</code>, <code>19</code>, <code>21</code>) GPUs on SOLAR.
+              </div>
+            </div>
+            <div class="code-block">
+              <span class="code-label">Install Miniconda and create a PyTorch environment</span>
               <pre>wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
 bash Miniconda3-latest-Linux-x86_64.sh
 source ~/miniconda3/etc/profile.d/conda.sh
-conda create -n pytorch_env python=3.10
+
+conda create -n pytorch_env python=3.12 -y
 conda activate pytorch_env
-conda install pytorch torchvision torchaudio pytorch-cuda=12.1 -c pytorch -c nvidia
-python -c 'import torch; print("CUDA available:", torch.cuda.is_available())'</pre>
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128
+
+# Verify inside a Slurm GPU allocation:
+python -c 'import torch; print("CUDA:", torch.cuda.is_available(), torch.cuda.get_device_name(0))'</pre>
             </div>
 
-            <h3>Cross-Node Portability</h3>
+            <h3>Singularity Containers</h3>
             <p>
-              Once your environment works on one node, package it with
-              <a href="https://conda.github.io/conda-pack/" target="_blank" rel="noreferrer">conda-pack</a>
-              so it can be extracted and activated on any node without reinstallation:
+              <code>singularity</code> (<code>/usr/bin/singularity</code>) is installed on compute nodes if you prefer
+              reproducible Linux containers (for example, pulling NVIDIA NGC images):
             </p>
             <div class="code-block">
-              <pre># Pack the environment
-conda pack -n pytorch_env -o pytorch_env.tar.gz
+              <span class="code-label">Run a container with GPU access inside a Slurm job</span>
+              <pre>singularity exec --nv /project/&lt;lab&gt;/containers/pytorch.sif python train.py</pre>
+            </div>
 
-# On target node (in sbatch script):
-mkdir -p /localscratch/$USER/pytorch_env
-tar -xzf pytorch_env.tar.gz -C /localscratch/$USER/pytorch_env
-source /localscratch/$USER/pytorch_env/bin/activate</pre>
+            <h3>Optional: Fast Local Environments with conda-pack</h3>
+            <p>
+              Because <code>/home</code> is shared across all nodes via BeeGFS, you do <em>not</em> need to copy your
+              environment to run on compute nodes. However, for very large environments with thousands of small files,
+              packing with <a href="https://conda.github.io/conda-pack/" target="_blank" rel="noreferrer"><code>conda-pack</code></a>
+              and extracting into <code>$SLURM_TMPDIR</code> (<code>/localscratch/$USER</code>) can speed up startup:
+            </p>
+            <div class="code-block">
+              <pre># Pack once
+conda pack -n pytorch_env -o /project/&lt;lab&gt;/envs/pytorch_env.tar.gz
+
+# In sbatch script (extract to node-local SSD):
+mkdir -p "$SLURM_TMPDIR/pytorch_env"
+tar -xzf /project/&lt;lab&gt;/envs/pytorch_env.tar.gz -C "$SLURM_TMPDIR/pytorch_env"
+source "$SLURM_TMPDIR/pytorch_env/bin/activate"</pre>
             </div>
           </section>
 
@@ -282,8 +297,9 @@ source /localscratch/$USER/pytorch_env/bin/activate</pre>
             <div class="callout callout-warn">
               <span class="material-symbols-outlined">warning</span>
               <div>
-                <strong>There are currently no backups</strong> for any storage on the cluster. Make your own
-                backups of critical code and data (e.g., push code to Git, copy important results off-cluster).
+                <strong>There are currently no backups</strong> for any storage on the cluster (<code>/home</code>,
+                <code>/project</code>, <code>/datasets</code>, or <code>/localscratch</code>). Maintain your own
+                backups of critical code and results (e.g., push code to Git, sync important artifacts off-cluster).
               </div>
             </div>
           </section>
@@ -291,8 +307,8 @@ source /localscratch/$USER/pytorch_env/bin/activate</pre>
           <footer class="page-footer">
             <span>SOLAR Cluster Documentation &mdash; SFU CS</span>
             <div class="prev-next">
-              <a href="./nodes.html"><span class="material-symbols-outlined">arrow_back</span> Nodes</a>
-              <a href="./cuda.html">Next: CUDA & Drivers <span class="material-symbols-outlined">arrow_forward</span></a>
+              <a href="./monitoring.html"><span class="material-symbols-outlined">arrow_back</span> Monitoring</a>
+              <a href="./cuda.html">Next: CUDA &amp; Drivers <span class="material-symbols-outlined">arrow_forward</span></a>
             </div>
           </footer>
         </div>

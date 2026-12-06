@@ -82,6 +82,7 @@ html.dark .doc-card .card-icon.slate  { background: #1a1f2e; color: #94a3b8; }
 
 html.dark .status-badge.ready { background: #0f2318; color: #34d399; }
 html.dark .status-badge.limited { background: #231c0d; color: #fbbf24; }
+html.dark .status-badge.offline { background: #231313; color: #f87171; }
 
 html.dark thead th { background: #141825; }
 
@@ -722,6 +723,7 @@ tbody tr:hover { background: var(--c-surface-hover); }
 
 .status-badge.ready { background: #f0fdf4; color: #059669; }
 .status-badge.limited { background: #fffbeb; color: #d97706; }
+.status-badge.offline { background: #fef2f2; color: #dc2626; }
 
 /* ── Filters ────────────────────────────────────────── */
 .filters {
@@ -1159,4 +1161,46 @@ html.dark .search-result mark {
   .hero-banner h2 { font-size: 1.55rem; }
   .cards-grid { grid-template-columns: 1fr; }
   .page-title { font-size: 1.6rem; }
+}
+
+/* ── Grafana launch card ─────────────────────────────── */
+.grafana-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+  padding: 24px 28px;
+  margin: 16px 0;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-sm);
+}
+.grafana-card-info h3 {
+  margin: 0 0 6px;
+  font-size: 1.05rem;
+}
+.grafana-card-info p {
+  margin: 0;
+  color: var(--c-text-secondary);
+  font-size: 0.9rem;
+}
+.btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  background: var(--c-primary);
+  color: #fff;
+  font-weight: 600;
+  font-size: 0.9rem;
+  border-radius: var(--radius-sm);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background var(--transition);
+}
+.btn-primary:hover {
+  background: var(--c-primary-hover);
+  color: #fff;
 }

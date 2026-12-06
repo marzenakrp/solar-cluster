@@ -10,7 +10,7 @@ document.addEventListener("DOMContentLoaded", () => {
   loadNodesTable();
 });
 
-/* ── Dark mode ───────────────────────────────────────── */
+/* ── Dark mode ─────────────────────────────────────── */
 function initTheme() {
   const saved = localStorage.getItem("solar-theme");
   if (saved === "dark" || (!saved && window.matchMedia("(prefers-color-scheme: dark)").matches)) {
@@ -35,21 +35,21 @@ function updateThemeIcons() {
   });
 }
 
-/* ── Client-side search ──────────────────────────────── */
+/* ── Client-side search ────────────────────────────── */
 const SEARCH_INDEX = [
-  { title: "Introduction", section: "Getting Started", keywords: "introduction overview cluster head node ssh workflow etiquette", href: "introduction.html" },
-  { title: "Request Account", section: "Getting Started", keywords: "account access checklist sfu slack lab admin login ssh credentials", href: "account-access.html" },
-  { title: "Slurm Guide", section: "Running Jobs", keywords: "slurm salloc sbatch srun squeue sinfo scancel interactive batch job gpu partition priority multi-gpu ddp distributed", href: "slurm.html" },
-  { title: "Nodes", section: "Running Jobs", keywords: "nodes venus gpu a100 a40 l40s a5000 a6000 2080ti rtx hardware inventory", href: "nodes.html" },
-  { title: "Monitoring", section: "Running Jobs", keywords: "monitoring grafana gpu utilization dashboard nvidia-smi", href: "monitoring.html" },
-  { title: "Storage & Software", section: "Environment", keywords: "storage home project localscratch datasets quota rsync scp transfer conda miniconda environment python pytorch cedar fir drac globus nfs file transfer compute canada", href: "storage-software.html" },
-  { title: "CUDA & GPU Drivers", section: "Environment", keywords: "cuda nvidia driver gpu architecture compute capability mixed precision bf16 fp16 pytorch tensorflow", href: "cuda.html" },
+  { title: "Introduction", section: "Getting Started", keywords: "introduction overview cluster head node cs-star2 saturn ssh workflow etiquette beegfs", href: "introduction.html" },
+  { title: "Request Account", section: "Getting Started", keywords: "account access checklist sfu slack lab admin login ssh credentials apex delta schulte mpcs theia nl", href: "account-access.html" },
+  { title: "Slurm Guide", section: "Running Jobs", keywords: "slurm salloc sbatch srun squeue sinfo scancel sacct interactive batch job gpu partition cs-gpu-research debug short long priority preemption requeue job_submit multi-gpu ddp distributed gres slurm_tmpdir", href: "slurm.html" },
+  { title: "Nodes", section: "Running Jobs", keywords: "nodes venus bd-01 gpu1 gpu3 a100 a40 l40s rtx_a5000 a6000 2080_ti quadro_rtx_6000 rtx_6000_ada blackwell rtx_pro_6000 titan_x hardware inventory gres", href: "nodes.html" },
+  { title: "Monitoring", section: "Running Jobs", keywords: "monitoring grafana gpu utilization dashboard nvidia-smi sacct sinfo squeue", href: "monitoring.html" },
+  { title: "Storage & Software", section: "Environment", keywords: "storage home beegfs project datasets localscratch slurm_tmpdir xdg_cache_home quota rsync scp transfer conda miniconda pip environment python pytorch module avail cvmfs singularity cedar fir drac globus nfs file transfer compute canada", href: "storage-software.html" },
+  { title: "CUDA & GPU Drivers", section: "Environment", keywords: "cuda nvidia driver 580 595 gpu architecture compute capability blackwell sm120 ada ampere turing pascal mixed precision bf16 fp16 fp8 pytorch tensorflow nvcc module load", href: "cuda.html" },
   { title: "Jupyter Notebooks", section: "Guides", keywords: "jupyter notebook lab ssh tunnel port forward gpu browser", href: "jupyter.html" },
-  { title: "VSCode Remote SSH", section: "Guides", keywords: "vscode visual studio code remote ssh config proxyjump extension", href: "vscode.html" },
+  { title: "VSCode Remote SSH", section: "Guides", keywords: "vscode visual studio code remote ssh config proxyjump extension cs-venus", href: "vscode.html" },
   { title: "tmux & Screen", section: "Guides", keywords: "tmux screen terminal multiplexer session detach attach pane window", href: "tmux.html" },
-  { title: "Quick Reference", section: "Guides", keywords: "cheatsheet cheat sheet quick reference commands template sbatch salloc gpu storage", href: "cheatsheet.html" },
-  { title: "FAQ & Troubleshooting", section: "Help", keywords: "faq frequently asked questions troubleshooting out of memory oom error cancelled job preemption help rsync scp cedar fir globus transfer", href: "faq.html" },
-  { title: "Admin Guide", section: "Administration", keywords: "admin administrator sacctmgr scontrol slurm config node drain resume add user group account ansible cgroups deployment puppet", href: "admin.html" },
+  { title: "Quick Reference", section: "Guides", keywords: "cheatsheet cheat sheet quick reference commands template sbatch salloc gpu gres partition storage", href: "cheatsheet.html" },
+  { title: "FAQ & Troubleshooting", section: "Help", keywords: "faq frequently asked questions troubleshooting out of memory oom error cancelled job preemption requeue gres pending help rsync scp cedar fir globus transfer sacct", href: "faq.html" },
+  { title: "Admin Guide", section: "Administration", keywords: "admin administrator sacctmgr scontrol slurm config configless dynamic nodeset job_submit.lua prolog node drain resume add user group account ansible cgroups deployment puppet github pages", href: "admin.html" },
 ];
 
 function initSearch() {
@@ -81,6 +81,8 @@ function initSearch() {
 
   document.addEventListener("keydown", (e) => {
     if ((e.key === "/" || (e.key === "k" && (e.metaKey || e.ctrlKey))) && !overlay.classList.contains("open")) {
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
       e.preventDefault();
       open();
     }
@@ -148,7 +150,7 @@ function initSearch() {
   });
 }
 
-/* ── Active nav highlighting ─────────────────────────── */
+/* ── Active nav highlighting ───────────────────────── */
 const NAV_GROUPS = {
   intro: ["intro", "account"],
   nodes: ["nodes", "monitoring"],
@@ -172,7 +174,7 @@ function setActiveNav() {
   });
 }
 
-/* ── Copy-to-clipboard on code blocks ────────────────── */
+/* ── Copy-to-clipboard on code blocks ──────────────── */
 function initCopyButtons() {
   document.querySelectorAll(".code-block").forEach((block) => {
     const pre = block.querySelector("pre");
@@ -198,7 +200,7 @@ function initCopyButtons() {
   });
 }
 
-/* ── Mobile sidebar toggle ───────────────────────────── */
+/* ── Mobile sidebar toggle ─────────────────────────── */
 function initMobileMenu() {
   const toggle = document.querySelector(".mobile-toggle");
   const sidebar = document.querySelector(".sidebar");
@@ -218,7 +220,7 @@ function initMobileMenu() {
   if (overlay) overlay.addEventListener("click", close);
 }
 
-/* ── FAQ accordion ───────────────────────────────────── */
+/* ── FAQ accordion ─────────────────────────────────── */
 function initFaqAccordions() {
   document.querySelectorAll(".faq-question").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -245,7 +247,7 @@ function initFaqAccordions() {
   });
 }
 
-/* ── Lab flip cards ──────────────────────────────────── */
+/* ── Lab flip cards ────────────────────────────────── */
 function initLabCards() {
   document.querySelectorAll(".lab-card").forEach((card) => {
     const toggle = () => card.classList.toggle("flipped");
@@ -256,7 +258,7 @@ function initLabCards() {
   });
 }
 
-/* ── Auto-generate table of contents ─────────────────── */
+/* ── Auto-generate table of contents ───────────────── */
 function buildToc() {
   const tocList = document.getElementById("toc-list");
   if (!tocList) return;
@@ -293,7 +295,7 @@ function buildToc() {
   headings.forEach((h) => observer.observe(h));
 }
 
-/* ── Nodes table (CSV) ───────────────────────────────── */
+/* ── Nodes table (CSV) ─────────────────────────────── */
 function parseCsvLine(line) {
   const values = [];
   let current = "";
@@ -321,17 +323,18 @@ async function loadNodesTable() {
     const res = await fetch("../Solar%20Cluster%20-%20Nodes.csv");
     const text = await res.text();
     const lines = text.split(/\r?\n/).filter((l) => l.trim().length > 0);
-    if (lines.length < 4) throw new Error("Insufficient rows");
+    if (lines.length < 3) throw new Error("Insufficient rows");
 
     const rows = [];
-    for (let i = 3; i < lines.length; i++) {
+    for (let i = 2; i < lines.length; i++) {
       const line = lines[i];
       if (/^,\s*,\s*,/.test(line)) break;
       const c = parseCsvLine(line);
-      const node = c[1];
-      if (!node) continue;
+      const rawNode = c[1];
+      if (!rawNode) continue;
+      const nodeName = rawNode.startsWith("cs-") || rawNode.includes("(") ? rawNode : `cs-${rawNode}`;
       rows.push({
-        node: `cs-${node}`,
+        node: nodeName,
         ram: c[4] || "-",
         gpuType: c[5] || "None",
         gpuCount: c[6] || "0",
@@ -339,8 +342,9 @@ async function loadNodesTable() {
         totalVram: c[8] || "-",
         cpuCores: c[9] || "-",
         contributor: c[10] || "-",
-        configured: c[13] || "NO",
+        configured: (c[13] || "NO").toUpperCase(),
         notes: c[14] || "",
+        gres: c[15] || "",
       });
     }
 
@@ -357,12 +361,19 @@ function renderNodes(rows) {
   if (!tbody) return;
   tbody.innerHTML = rows
     .map((r) => {
-      const badge = r.configured === "YES"
-        ? '<span class="status-badge ready">Ready</span>'
-        : '<span class="status-badge limited">Limited</span>';
+      let badge;
+      if (r.configured === "YES") {
+        badge = '<span class="status-badge ready">Ready</span>';
+      } else if (r.configured === "OFFLINE") {
+        badge = '<span class="status-badge offline">Offline</span>';
+      } else {
+        badge = '<span class="status-badge limited">Not in Slurm</span>';
+      }
+      const gresCell = r.gres ? `<code>${r.gres}</code>` : "-";
       return `<tr>
         <td><strong>${r.node}</strong></td>
         <td>${r.gpuType}</td>
+        <td>${gresCell}</td>
         <td>${r.gpuCount}</td>
         <td>${r.vramPerGpu}</td>
         <td>${r.cpuCores}</td>
@@ -394,7 +405,11 @@ function setupFilters(allRows) {
     const g = gpu.value;
     renderNodes(
       allRows.filter(
-        (r) => r.node.toLowerCase().includes(q) && (g === "all" || r.gpuType === g)
+        (r) =>
+          (r.node.toLowerCase().includes(q) ||
+            r.contributor.toLowerCase().includes(q) ||
+            r.gres.toLowerCase().includes(q)) &&
+          (g === "all" || r.gpuType === g)
       )
     );
   };

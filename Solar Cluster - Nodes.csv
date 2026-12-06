@@ -1,37 +1,32 @@
- ,Node,Chassis,Chipset,RAM,GPU type,# GPU,VRAM /GPU,VRAM total,# CPU cores,Contributor,CS-ITS,,Admins,
-,,,,,,,,,,,Deployed,Provisioned,Configured,Notes
-,solar,Existing 1U Rackmounted,2x Xeon E5-2420 (12-core),32GB,,0,,,,cs-its,YES,YES,YES,login node
-,saturn,Supermicro CSE-847BTS-R1K23LPBP,2x Xeon 4214 (24-core),,,0,,,,3dlg-hcvc-lab,YES,YES,YES,storage server
-,gpu1,Existing 2U Rackmounted,2x Xeon E5-2630 (8-core),,Titan Xp,3,12,36,16,cs-its,NO,NO,NO,instructional computing
-,gpu2,Existing 2U Rackmounted,AMD EPYC 7281 16-core,,1080Ti,4,11,44,16,cs-its,NO,NO,NO,instructional computing
-,gpu3,Existing 2U Rackmounted,2x Xeon 4114 (10-core),256GB,RTX 2080Ti,4,11,44,20,cs-its,NO,NO,NO,instructional computing
-,venus-01,Supermicro SYS-4029GP-TRT,2x Xeon 5218 (16-core),512GB,Quadro RTX 6000,6,24,144,32,kang-lab,YES,YES,YES,
-,venus-02,Supermicro SYS-4029GP-TRT,2x Xeon 5218 (16-core),512GB,RTX 2080Ti,8,11,88,32,"3dlg-hcvc-lab, aksoy-lab, mars-lab",YES,YES,YES,
-,venus-03,Supermicro SYS-7049GP-TRT ,2x Xeon 4214 (12-core),256GB,RTX 2080Ti,4,11,44,24,compbio-lab,YES,YES,YES,
-,venus-04,Supermicro AS-4124GS-TNR,2x AMD EPYC 7402 24-core (Total of 48),512GB,Quadro RTX 4000,8,8,64,48,mial-lab,NO,NO,NO,Broken
-,venus-05,Supermicro AS -4124GS-TNR,2x AMD EPYC 7543 32-core (Total of 64),512GB,RTX A5000 24GB,8,24,192,64,3dlg-hcvc-lab,YES,YES,YES,
-,venus-06,Supermicro AS -4124GS-TNR,2x AMD EPYC 7543 32-core (Total of 64),1TB,RTX A5000 24GB,8,24,192,64,mars-lab,YES,YES,YES,
-,venus-07,Dell PowerEdge R750XA,2x Xeon 6326 (16-core),512GB,A40 48GB,4,48,192,32,3dlg-hcvc-lab,YES,YES,YES,
-,venus-08,Dell PowerEdge R750XA,2x Xeon 6326 (16-core),512GB,A100 80GB,4,80,320,32,3dlg-hcvc-lab,YES,YES,YES,
-,venus-09,Dell DSS 8440,2x Xeon 6258R (28-core),576GB,A40 48GB,8,48,384,56,"3dlg-hcvc-lab, mars-lab, schulte-lab",YES,YES,YES,
-,venus-10,Dell DSS 8440,2x Xeon 5128 (16-core),576GB,A40 48GB,8,48,384,32,aksoy-lab,YES,YES,NO,currently in exclusive use mode
-,venus-11,Dell DSS 8440,2x Xeon 5128 (16-core),576GB,A40 48GB,8,48,384,32,aksoy-lab,YES,YES,NO,currently in exclusive use mode
-,venus-12,Dell Precision 7920 Rack,2x Xeon 4210R (10-core),256GB,RTX A6000 48GB,2,48,96,20,nl-lab,YES,YES,YES,
-,venus-13,Dell PowerEdge R750XA,2x Xeon 8352M (32-core),512GB,A40 48GB,4,48,192,64,"3dlg-hcvc-lab, mars-lab, schulte-lab",YES,YES,YES,
- ,venus-14,Dell PowerEdge R750XA,2x Xeon 8352M (32-core),512GB,A40 48GB,4,48,192,64,3dlg-hcvc-lab,YES,YES,YES,
-,venus-15,Dell PowerEdge R750XA,2x Xeon 6338 (32-core),1TB,L40S 48GB,4,48,192,64,3dlg-hcvc-lab,YES,YES,YES,
-,venus-16,Dell PowerEdge R750XA,2x Xeon 6338 (32-core),1TB,L40S 48GB,4,48,192,64,3dlg-hcvc-lab,YES,YES,YES,
-,venus-17,Dell PowerEdge R750XA,2x Xeon 6338 (32-core),1TB,L40S 48GB,4,48,192,64,"3dlg-hcvc-lab, mars-lab",YES,YES,YES,
-,venus-18,Dell PowerEdge R750XA,2x Xeon 6338 (32-core),1TB,L40S 48GB,4,48,192,64,theia-lab,YES,YES,YES,
-,,,,,,,,,,,,,,
-,,,,,,GPUs,,,CPU cores,NODES,,,,
-,,,,,Totals,111,,,904,20,,,,
-,,,,,cs-its,0,,,,4,,,,
-,,,,,3dlg-hcvc-lab,41,,,,8.5,,,,
-,,,,,kang-lab,6,,,,1,,,,
-,,,,,aksoy-lab,2,,,,0.5,,,,
-,,,,,mars-lab,15,,,,2.75,,,,
-,,,,,compbio-lab,4,,,,1,,,,
-,,,,,mial-lab,8,,,,1,,,,
-,,,,,schulte-lab,2,,,,0.25,,,,
-,,,,,cs-theia,3,,,,1,,,,
+ ,Node,Chassis,Chipset,RAM,GPU type,# GPU,VRAM /GPU,VRAM total,# CPU cores,Contributor,CS-ITS,,Admins,,Slurm GRES
+,,,,,,,,,,,Deployed,Provisioned,Configured,Notes,
+,solar (cs-star2),Login & Controller,Intel Xeon Gold 5220R (8-core),32GB,None,0,-,-,8,cs-its,YES,YES,YES,Login node & Slurm controller (solar.cs.sfu.ca),
+,saturn (cs-saturn),Supermicro CSE-847BTS-R1K23LPBP,2x Xeon 4214 (24-core),256GB,None,0,-,-,24,3dlg-hcvc-lab,YES,YES,YES,"Storage server (/project, /datasets)",
+,cs-bd-01,Workstation / Server,Intel Xeon w9-3495X (56-core / 112 threads),512GB,RTX 6000 Ada,4,48GB,192GB,56 (112),mpcs,YES,YES,YES,MPCS (Big Data) node,rtx_6000_ada
+,cs-gpu1,Existing 2U Rackmounted,2x Xeon E5-2630 v3 (16-core / 32 threads),256GB,TITAN X (Pascal),3,12GB,36GB,16 (32),cs-its,YES,YES,YES,Shared CS node (Pascal SM 6.1),titan_x
+,cs-gpu3,Existing 2U Rackmounted,2x Xeon 4114 (20-core / 40 threads),256GB,RTX 2080 Ti,4,11GB,44GB,20 (40),cs-its,YES,YES,YES,Shared CS node,2080_ti
+,cs-venus-01,Supermicro SYS-4029GP-TRT,2x Xeon 5218 (32-core / 64 threads),512GB,Quadro RTX 6000,6,24GB,144GB,32 (64),kang-lab,YES,YES,YES,,quadro_rtx_6000
+,cs-venus-02,Supermicro SYS-4029GP-TRT,2x Xeon 5218 (32-core / 64 threads),512GB,RTX 2080 Ti,8,11GB,88GB,32 (64),"3dlg-hcvc-lab, aksoy-lab, mars-lab",YES,YES,YES,,2080_ti
+,cs-venus-03,Supermicro SYS-7049GP-TRT,2x Xeon 4214 (24-core / 48 threads),256GB,RTX 2080 Ti,4,11GB,44GB,24 (48),compbio-lab,YES,YES,YES,,2080_ti
+,cs-venus-05,Supermicro AS-4124GS-TNR,2x AMD EPYC 7543 (64-core / 128 threads),451GB,RTX PRO 6000 Blackwell Max-Q,6,96GB,576GB,64 (128),"3dlg-hcvc-lab, delta-lab",YES,YES,YES,"Blackwell (SM 12.0, requires CUDA 12.8+)",rtx_pro_6000_blackwell_max-q
+,cs-venus-06,Supermicro AS-4124GS-TNR,2x AMD EPYC 7543 (64-core / 128 threads),1TB,RTX A5000,8,24GB,192GB,64 (128),mars-lab,YES,YES,YES,,rtx_a5000
+,cs-venus-07,Dell PowerEdge R750XA,2x Xeon 6326 (32-core / 64 threads),512GB,A40,4,48GB,192GB,32 (64),3dlg-hcvc-lab,YES,YES,YES,,a40
+,cs-venus-08,Dell PowerEdge R750XA,2x Xeon 6326 (32-core / 64 threads),512GB,A100 80GB,4,80GB,320GB,32 (64),3dlg-hcvc-lab,YES,YES,YES,,a100
+,cs-venus-09,Dell DSS 8440,2x Xeon 6258R (56-core / 112 threads),576GB,A40,8,48GB,384GB,56 (112),"3dlg-hcvc-lab, mars-lab, schulte-lab",YES,YES,YES,,a40
+,cs-venus-12,Dell Precision 7920 Rack,2x Xeon 4210R (20-core / 40 threads),256GB,RTX A6000,2,48GB,96GB,20 (40),nl-lab,YES,YES,YES,,a6000
+,cs-venus-13,Dell PowerEdge R750XA,2x Xeon 8352M (64-core / 128 threads),512GB,A40,4,48GB,192GB,64 (128),"3dlg-hcvc-lab, mars-lab, schulte-lab",YES,YES,YES,,a40
+,cs-venus-14,Dell PowerEdge R750XA,2x Xeon 8352M (64-core / 128 threads),512GB,A40,4,48GB,192GB,64 (128),3dlg-hcvc-lab,YES,YES,YES,,a40
+,cs-venus-15,Dell PowerEdge R750XA,2x Xeon 6338 (64-core / 128 threads),1TB,L40S,4,48GB,192GB,64 (128),3dlg-hcvc-lab,YES,YES,YES,,l40s
+,cs-venus-16,Dell PowerEdge R750XA,2x Xeon 6338 (64-core / 128 threads),1TB,L40S,4,48GB,192GB,64 (128),3dlg-hcvc-lab,YES,YES,YES,,l40s
+,cs-venus-17,Dell PowerEdge R750XA,2x Xeon 6338 (64-core / 128 threads),1TB,L40S,4,48GB,192GB,64 (128),"3dlg-hcvc-lab, mars-lab",YES,YES,YES,,l40s
+,cs-venus-18,Dell PowerEdge R750XA,2x Xeon 6338 (64-core / 128 threads),1TB,L40S,4,48GB,192GB,64 (128),theia-lab,YES,YES,YES,,l40s
+,cs-venus-19,GPU Server,AMD EPYC 9355P (32-core / 64 threads),768GB,RTX PRO 6000 Blackwell SE,4,96GB,384GB,32 (64),3dlg-hcvc-lab,YES,YES,YES,"Blackwell (SM 12.0, requires CUDA 12.8+)",rtx_pro_6000_blackwell_se
+,cs-venus-20,Dell PowerEdge R750XA,2x Xeon 6338 (64-core / 128 threads),1TB,L40S,4,48GB,192GB,64 (128),theia-lab,YES,YES,YES,,l40s
+,cs-venus-21,GPU Server,2x 64-core (128-core / 256 threads),1.5TB,RTX PRO 6000 Blackwell SE,8,96GB,768GB,128 (256),apex-lab,YES,YES,OFFLINE,"Currently down in Slurm (not responding); Blackwell SM 12.0",rtx_pro_6000_blackwell_se
+,cs-venus-10,Dell DSS 8440,2x Xeon 5128 (32-core),576GB,A40,8,48GB,384GB,32,aksoy-lab,YES,YES,NO,Not in Slurm (exclusive use mode),
+,cs-venus-11,Dell DSS 8440,2x Xeon 5128 (32-core),576GB,A40,8,48GB,384GB,32,aksoy-lab,YES,YES,NO,Not in Slurm (exclusive use mode),
+,cs-venus-04,Supermicro AS-4124GS-TNR,2x AMD EPYC 7402 (48-core),512GB,Quadro RTX 4000,8,8GB,64GB,48,mial-lab,NO,NO,NO,Not in Slurm (decommissioned / offline),
+,cs-gpu2,Existing 2U Rackmounted,AMD EPYC 7281 (16-core),-,GTX 1080 Ti,4,11GB,44GB,16,cs-its,NO,NO,NO,Not in Slurm,
+,,,,,,,,,,,,,,,
+,,,,,,GPUs,,,CPU cores (threads),SLURM NODES,,,,,
+,,,,,Totals (Slurm),101,,,1056 (2112),21,,,,,

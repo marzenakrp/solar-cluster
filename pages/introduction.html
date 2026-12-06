@@ -62,8 +62,8 @@
         <div class="sidebar-section">
           <div class="sidebar-heading">Environment</div>
           <ul class="sidebar-links">
-            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
-            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage &amp; Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA &amp; Drivers</a></li>
           </ul>
         </div>
         <div class="sidebar-section">
@@ -71,7 +71,7 @@
           <ul class="sidebar-links">
             <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
             <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
-            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux &amp; Screen</a></li>
             <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
           </ul>
         </div>
@@ -96,7 +96,7 @@
       <main class="content">
         <div class="content-inner">
           <nav class="breadcrumbs">
-            <a href="../index.html">Home</a> <span class="sep">›</span> Introduction
+            <a href="../index.html">Home</a> <span class="sep">&rsaquo;</span> Introduction
           </nav>
 
           <h1 class="page-title">Cluster Introduction</h1>
@@ -110,13 +110,16 @@
             <p>
               The SOLAR cluster provides shared access to high-performance compute resources for research labs
               in SFU CS. Nodes are contributed by individual labs, and all scheduling is done through
-              <strong>Slurm</strong>. The cluster currently has <strong>111 GPUs</strong> across
-              <strong>20 nodes</strong> with <strong>904 CPU cores</strong>.
+              <strong>Slurm 25.05</strong> on Ubuntu 24.04 LTS. The Slurm cluster currently comprises
+              <strong>101 GPUs</strong> (including RTX PRO 6000 Blackwell 96 GB, A100 80 GB, L40S, A40, and RTX 6000 Ada)
+              across <strong>21 compute nodes</strong> with <strong>1,056 physical CPU cores (2,112 threads)</strong>
+              and ~13.5 TB of RAM.
             </p>
-            <p>The two infrastructure machines are:</p>
+            <p>Core infrastructure machines and shared storage:</p>
             <ul>
-              <li><strong>solar.cs.sfu.ca</strong> &mdash; login (head) node and Slurm controller.</li>
-              <li><strong>saturn.cs.sfu.ca</strong> &mdash; file server with 24 cores, 256 GB RAM, and 235 TB storage.</li>
+              <li><strong>solar.cs.sfu.ca</strong> (alias for <code>cs-star2.cmpt.sfu.ca</code>) &mdash; login (head) node and Slurm controller (8-core Xeon Gold 5220R, 32 GB RAM).</li>
+              <li><strong>saturn.cs.sfu.ca</strong> (<code>cs-saturn.cmpt.sfu.ca</code>) &mdash; NFS storage server hosting <code>/project</code> (100 TB) and <code>/datasets</code> (100 TB).</li>
+              <li><strong>/home</strong> &mdash; 30 TB shared BeeGFS parallel filesystem mounted across the login node and all compute nodes.</li>
             </ul>
           </section>
 
@@ -124,10 +127,10 @@
             <h2 id="workflow">Basic Workflow</h2>
             <ol>
               <li>SSH into the head node on port 24.</li>
-              <li>Prepare your code and environment (conda, venv, etc.).</li>
+              <li>Prepare your code and environment (conda, venv, Singularity, or RCG modules).</li>
               <li>Submit an interactive (<code>salloc</code>) or batch (<code>sbatch</code>) job through Slurm.</li>
-              <li>Monitor output with <code>squeue</code>, <code>tail -f</code>, or SSH into the allocated node.</li>
-              <li>Retrieve results from the working directory or project storage.</li>
+              <li>Monitor output with <code>squeue</code>, <code>sacct</code>, <code>tail -f</code>, or <a href="./monitoring.html">Grafana</a>.</li>
+              <li>Retrieve results from your working directory or <code>/project/&lt;lab&gt;</code>.</li>
             </ol>
             <div class="code-block">
               <pre>ssh -p24 &lt;computingid&gt;@solar.cs.sfu.ca</pre>
@@ -139,38 +142,40 @@
             <div class="callout callout-danger">
               <span class="material-symbols-outlined">warning</span>
               <div>
-                The head node is shared by everyone. Do <strong>not</strong> run resource-intensive processes
-                on it &mdash; this includes GPU workloads, heavy CPU usage, and high I/O operations.
+                The head node (<code>solar.cs.sfu.ca</code>) only has 8 CPU cores, 32 GB RAM, and no GPUs, and is shared
+                by everyone. Do <strong>not</strong> run resource-intensive processes on it &mdash; this includes heavy CPU
+                usage, training, data preprocessing, and high I/O operations.
               </div>
             </div>
             <p><strong>Allowed on the head node:</strong></p>
             <ul>
               <li>Editing files, managing environments, git operations.</li>
               <li>Starting <code>tmux</code> / <code>screen</code> sessions.</li>
-              <li>Submitting and monitoring Slurm jobs.</li>
-              <li>Launching Jupyter notebooks through Slurm allocations.</li>
+              <li>Submitting and monitoring Slurm jobs (<code>sbatch</code>, <code>salloc</code>, <code>squeue</code>, <code>sacct</code>).</li>
             </ul>
             <p><strong>Not allowed:</strong></p>
             <ul>
-              <li>Running GPU-accelerated code directly.</li>
-              <li>CPU-intensive training or data preprocessing.</li>
-              <li>Large file I/O operations that saturate disk.</li>
+              <li>Running ML training, inference, or heavy data preprocessing directly.</li>
+              <li>Running Jupyter servers directly on the head node (always launch Jupyter inside a Slurm allocation).</li>
+              <li>Large file I/O operations that saturate disk or network.</li>
             </ul>
           </section>
 
           <section class="doc-section">
             <h2 id="ssh-nodes">SSH to Compute Nodes</h2>
             <p>
-              Since November 2025, users can SSH into compute nodes that have been allocated to them through Slurm.
-              The SSH session is managed by Slurm and will be terminated when the allocation expires.
+              When you run <code>salloc</code> on SOLAR, Slurm automatically drops you directly into an interactive shell
+              on the allocated compute node. You can also open additional SSH connections to any compute node where you
+              currently hold an active Slurm allocation (managed by Slurm cgroups and terminated automatically when your
+              allocation ends).
             </p>
             <div class="code-block">
-              <span class="code-label">Step 1: Request allocation</span>
-              <pre>salloc --gres=gpu:a40:2 --cpus-per-task=8 --mem=16G -w cs-venus-07</pre>
+              <span class="code-label">Step 1: Request an allocation</span>
+              <pre>salloc --gres=gpu:a40:2 --cpus-per-task=8 --mem=16G --time=0-02:00 -w cs-venus-07</pre>
             </div>
             <div class="code-block">
-              <span class="code-label">Step 2: SSH to allocated node</span>
-              <pre>ssh cs-venus-07 -p24</pre>
+              <span class="code-label">Step 2 (optional): Open an extra SSH session to that allocated node from solar</span>
+              <pre>ssh -p24 cs-venus-07</pre>
             </div>
           </section>
 
@@ -179,7 +184,7 @@
             <ul>
               <li>Respect shared resources &mdash; avoid hoarding GPUs with low utilization.</li>
               <li>Use interactive sessions for debugging and short operations only; submit experiments with <code>sbatch</code>.</li>
-              <li>Clean up local scratch space after experiments complete.</li>
+              <li>Clean up <code>/localscratch/$USER</code> after experiments complete.</li>
               <li>Use <a href="./storage-software.html#transfer"><code>rsync</code></a> for file transfers (lighter on the servers than <code>scp</code>). See the <a href="./storage-software.html#transfer">File Transfers</a> section for details.</li>
               <li>Use <a href="./tmux.html"><code>tmux</code></a> or <code>screen</code> to keep your sessions alive across disconnections.</li>
               <li>Ask for help in the <code>#solar-users</code> Slack channel.</li>

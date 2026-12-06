@@ -62,8 +62,8 @@
         <div class="sidebar-section">
           <div class="sidebar-heading">Environment</div>
           <ul class="sidebar-links">
-            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
-            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage &amp; Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA &amp; Drivers</a></li>
           </ul>
         </div>
         <div class="sidebar-section">
@@ -71,7 +71,7 @@
           <ul class="sidebar-links">
             <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
             <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
-            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux &amp; Screen</a></li>
             <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
           </ul>
         </div>
@@ -96,13 +96,13 @@
       <main class="content">
         <div class="content-inner">
           <nav class="breadcrumbs">
-            <a href="../index.html">Home</a> <span class="sep">›</span> Slurm Guide
+            <a href="../index.html">Home</a> <span class="sep">&rsaquo;</span> Slurm Guide
           </nav>
 
           <h1 class="page-title">Slurm Guide</h1>
           <p class="page-subtitle">
-            All experiments on SOLAR must run through Slurm. This page covers what Slurm is, core concepts,
-            interactive jobs, batch scripts, multi-GPU usage, and partition rules.
+            All experiments on SOLAR must run through <strong>Slurm 25.05</strong>. This page covers partitions,
+            automatic job routing, interactive jobs, batch scripts, exact GPU GRES names, multi-GPU usage, and preemption.
           </p>
 
           <!-- Introduction to Slurm -->
@@ -112,62 +112,94 @@
               <strong><a href="https://slurm.schedmd.com/overview.html" target="_blank" rel="noreferrer">Slurm</a></strong>
               (Simple Linux Utility for Resource Management) is an open-source workload manager
               used by many of the world's supercomputers and HPC clusters, including national systems like
-              <a href="https://docs.alliancecan.ca/wiki/Cedar" target="_blank" rel="noreferrer">Cedar</a> and
-              <a href="https://docs.alliancecan.ca/wiki/FIR" target="_blank" rel="noreferrer">FIR</a>.
+              <a href="https://docs.alliancecan.ca/wiki/Fir" target="_blank" rel="noreferrer">Fir</a> (the successor to Cedar).
               It handles three key tasks:
             </p>
             <ul>
-              <li><strong>Resource allocation</strong> &mdash; assigns compute nodes, GPUs, CPUs, and memory to jobs.</li>
-              <li><strong>Job scheduling</strong> &mdash; queues pending jobs and launches them when resources become available, respecting priorities.</li>
+              <li><strong>Resource allocation</strong> &mdash; assigns compute nodes, GPUs, CPUs, and memory (enforced via Linux cgroups).</li>
+              <li><strong>Job scheduling</strong> &mdash; queues pending jobs and launches them when resources become available, respecting lab ownership and priority tiers.</li>
               <li><strong>Job management</strong> &mdash; monitors running jobs, enforces time/memory limits, and cleans up completed work.</li>
             </ul>
             <p>
-              On SOLAR, Slurm ensures that multiple labs can share the same hardware fairly. Without it, users would
-              manually compete for GPUs, leading to conflicts and wasted resources.
+              On SOLAR, Slurm ensures that multiple labs can share the same hardware fairly while guaranteeing priority
+              on each lab's own contributed nodes.
             </p>
           </section>
 
           <section class="doc-section">
-            <h2 id="key-concepts">Key Concepts</h2>
+            <h2 id="key-concepts">Key Concepts &amp; Partitions</h2>
             <h3>Jobs</h3>
-            <p>
-              A <em>job</em> is a request for resources plus a program to run. There are two types:
-            </p>
+            <p>A <em>job</em> is a request for resources plus a program to run. There are two types:</p>
             <ul>
-              <li><strong>Interactive jobs</strong> (<code>salloc</code>) &mdash; give you an interactive shell on a compute node. Use for debugging, quick tests, and data exploration.</li>
-              <li><strong>Batch jobs</strong> (<code>sbatch</code>) &mdash; submit a script that runs unattended. Use for experiments, training runs, and anything longer than a few minutes.</li>
+              <li><strong>Interactive jobs</strong> (<code>salloc</code> or <code>srun --pty bash</code>) &mdash; give you an interactive shell directly on a compute node. Restricted to <code>*-debug</code> partitions (max 8 hours). Use for debugging, quick tests, and Jupyter.</li>
+              <li><strong>Batch jobs</strong> (<code>sbatch</code>) &mdash; submit a script that runs unattended for up to 7 days. Use for all experiments and training runs.</li>
             </ul>
 
             <h3>Resources</h3>
-            <p>When submitting a job you request specific resources:</p>
+            <p>When submitting a job, specify the resources you need:</p>
             <ul>
-              <li><code>--gres=gpu:&lt;type&gt;:&lt;count&gt;</code> &mdash; number and type of GPUs.</li>
+              <li><code>--gres=gpu:&lt;type&gt;:&lt;count&gt;</code> &mdash; number (and optionally exact Slurm model name) of GPUs.</li>
               <li><code>--cpus-per-task=&lt;n&gt;</code> &mdash; CPU threads for your process.</li>
-              <li><code>--mem=&lt;size&gt;</code> &mdash; total CPU memory (RAM).</li>
-              <li><code>--time=&lt;d-hh:mm&gt;</code> &mdash; maximum wall-clock time.</li>
+              <li><code>--mem=&lt;size&gt;</code> &mdash; total CPU RAM on the node (always specify explicitly; enforced by cgroups).</li>
+              <li><code>--time=&lt;d-hh:mm:ss&gt;</code> &mdash; maximum wall-clock time (always specify explicitly for jobs &gt; 8 hours).</li>
             </ul>
-
-            <h3>Partitions</h3>
             <p>
-              Jobs are automatically placed into partitions based on requested wall time. Shorter jobs receive
-              higher scheduling priority:
+              When your job starts, Slurm's prolog automatically creates <code>/localscratch/$USER</code> (mode <code>700</code>)
+              on the compute node and exports <code>$SLURM_TMPDIR=/localscratch/$USER</code> and
+              <code>$XDG_CACHE_HOME=/localscratch/$USER/.cache</code>.
+            </p>
+
+            <h3>Partitions &amp; Priority Tiers</h3>
+            <p>
+              SOLAR uses <strong>lab-owned partitions</strong> (high priority, non-preemptible) and
+              <strong>cluster-wide shared partitions</strong> (lower priority, preemptible):
             </p>
             <div class="table-wrap">
-              <table>
-                <thead><tr><th>Partition</th><th>Max Wall Time</th><th>Priority</th></tr></thead>
+              <table style="min-width:600px">
+                <thead><tr><th>Partition</th><th>Nodes</th><th>Max Wall Time</th><th>Priority Tier</th><th>Preemptible?</th></tr></thead>
                 <tbody>
-                  <tr><td><strong>interactive</strong></td><td>8 hours</td><td>Highest</td></tr>
-                  <tr><td><strong>short</strong></td><td>3 days</td><td>Medium</td></tr>
-                  <tr><td><strong>long</strong></td><td>7 days</td><td>Lower</td></tr>
+                  <tr><td><code>&lt;lab&gt;-debug</code></td><td>Your lab's nodes</td><td>8 hours</td><td>100 (Highest)</td><td>No (<code>OFF</code>)</td></tr>
+                  <tr><td><code>&lt;lab&gt;-short</code></td><td>Your lab's nodes</td><td>3 days</td><td>90</td><td>No (<code>OFF</code>)</td></tr>
+                  <tr><td><code>&lt;lab&gt;-long</code></td><td>Your lab's nodes</td><td>7 days</td><td>80</td><td>No (<code>OFF</code>)</td></tr>
+                  <tr><td><code>cs-gpu-research-debug</code></td><td>All 21 nodes</td><td>8 hours</td><td>50</td><td>Yes</td></tr>
+                  <tr><td><code>cs-gpu-research</code></td><td>All 21 nodes</td><td>7 days</td><td>50</td><td>Yes</td></tr>
+                  <tr><td><code>default-debug</code> <em>(default)</em></td><td>All 21 nodes</td><td>8 hours</td><td>5</td><td>Yes</td></tr>
                 </tbody>
               </table>
             </div>
 
-            <h3>Node Ownership & Preemption</h3>
+            <h3>How Automatic Partition Routing Works (<code>job_submit.lua</code>)</h3>
             <p>
-              Nodes are contributed by individual labs. Your jobs have highest priority on your own lab's nodes.
-              You can run on other labs' nodes, but their jobs may preempt (terminate) yours if resources are needed.
-              This is handled automatically by the Slurm scheduler.
+              When you submit a job <strong>without</strong> <code>-p / --partition</code>, SOLAR's Lua submission plugin
+              automatically picks the <strong>highest-PriorityTier</strong> partition that:
+            </p>
+            <ol>
+              <li>Allows your Slurm account,</li>
+              <li>Contains any specific node(s) you requested via <code>-w / --nodelist</code>, and</li>
+              <li>Fits your requested <code>--time</code> (or ends in <code>-debug</code> for interactive jobs).</li>
+            </ol>
+            <div class="callout callout-warn">
+              <span class="material-symbols-outlined">warning</span>
+              <div>
+                <strong>Two important gotchas with auto-routing:</strong>
+                <ul style="margin:6px 0 0;padding-left:18px">
+                  <li><strong>Want to run on other labs' idle GPUs?</strong> If your lab owns nodes and you omit both <code>-p</code> and <code>-w</code>, Slurm routes you to your own lab's partition (restricting your job to your lab's nodes only). Pass <code>-p cs-gpu-research</code> (batch) or <code>-p cs-gpu-research-debug</code> (interactive) &mdash; or target a node with <code>-w</code> &mdash; to access GPUs across the whole cluster.</li>
+                  <li><strong>Always specify <code>--time</code> on batch jobs:</strong> If you omit <code>--time</code>, auto-routing selects <code>*-debug</code> (highest priority tier), capping your job at <strong>8 hours</strong>!</li>
+                </ul>
+              </div>
+            </div>
+
+            <h3>Node Ownership &amp; Preemption</h3>
+            <p>
+              Preemption is configured by partition priority (<code>PreemptType=preempt/partition_prio</code>,
+              <code>PreemptMode=REQUEUE</code>). Jobs in your own lab's partitions (<code>&lt;lab&gt;-debug/short/long</code>)
+              cannot be preempted. Jobs running on shared partitions (<code>cs-gpu-research</code>,
+              <code>cs-gpu-research-debug</code>, <code>default-debug</code>) can be preempted immediately
+              (<code>GraceTime=0</code>) when an owning lab needs its node.
+            </p>
+            <p>
+              Because the cluster sets <code>JobRequeue=0</code> by default, preempted jobs will be cancelled unless you
+              explicitly include <code>#SBATCH --requeue</code> in your batch script (recommended for checkpointed training runs).
             </p>
           </section>
 
@@ -181,15 +213,20 @@
             </div>
             <div class="code-block">
               <span class="code-label">Detailed job info</span>
-              <pre>squeue -o "%.10i %.9P %.8j %.8u %.2t %.10M %.10l %.6D %.6C %.6m %R"</pre>
+              <pre>squeue -o "%.10i %.22P %.12j %.10u %.2t %.10M %.10l %.4D %.4C %.8m %R"</pre>
             </div>
             <div class="code-block">
-              <span class="code-label">List nodes and their GPU types</span>
-              <pre>sinfo -o "%N %G"</pre>
+              <span class="code-label">List every node with state, CPUs, RAM, and exact GPU GRES</span>
+              <pre>sinfo -N -o "%14N %10t %6c %8m %G"</pre>
             </div>
             <div class="code-block">
-              <span class="code-label">Inspect a specific node</span>
-              <pre>scontrol show node cs-venus-17</pre>
+              <span class="code-label">List partitions, time limits, and nodes</span>
+              <pre>sinfo -o "%24P %10l %6a %N"</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">Inspect a specific node or check past job accounting (exit code, MaxRSS)</span>
+              <pre>scontrol show node cs-venus-17
+sacct -j &lt;job_id&gt; --format=JobID,JobName,Partition,State,ExitCode,Elapsed,MaxRSS</pre>
             </div>
             <div class="callout callout-warn">
               <span class="material-symbols-outlined">warning</span>
@@ -203,27 +240,25 @@
           <!-- sbatch vs salloc vs srun -->
           <section class="doc-section">
             <h2 id="commands-explained">Understanding sbatch, salloc, and srun</h2>
-            <p>
-              These three commands are often confused. Here's what each one actually does:
-            </p>
+            <p>These three commands are often confused. Here's what each one actually does on SOLAR:</p>
             <div class="table-wrap">
               <table style="min-width:550px">
                 <thead><tr><th>Command</th><th>What it does</th><th>When to use it</th></tr></thead>
                 <tbody>
                   <tr>
                     <td><code>sbatch</code></td>
-                    <td>Submits a script to run later in the background. Slurm allocates resources, runs your script on the allocated node, and writes output to a file.</td>
-                    <td>Experiments, training runs, anything that takes more than a few minutes.</td>
+                    <td>Submits a script to run unattended in the background. Slurm allocates resources, runs your script on the allocated node, and writes output to a log file.</td>
+                    <td>Experiments, training runs, anything longer than a few minutes (up to 7 days).</td>
                   </tr>
                   <tr>
                     <td><code>salloc</code></td>
-                    <td>Creates an allocation and gives you an interactive shell inside it. You type commands and see output in real time.</td>
-                    <td>Debugging, quick tests, data exploration, launching Jupyter.</td>
+                    <td>Creates an interactive allocation and drops you straight into a shell on the allocated compute node (via <code>LaunchParameters=use_interactive_step</code>). Exiting the shell ends the allocation immediately.</td>
+                    <td>Debugging, quick tests, data exploration, launching Jupyter (max 8 hours).</td>
                   </tr>
                   <tr>
                     <td><code>srun</code></td>
-                    <td>Launches a command as a <em>job step</em> within an existing allocation. Can also be used standalone to get an interactive session (like <code>salloc</code>).</td>
-                    <td>Multi-node jobs where you need to run a command across multiple machines. Rarely needed on SOLAR.</td>
+                    <td>Launches a command as a <em>job step</em> inside an existing allocation, or standalone with <code>--pty bash</code> for an interactive shell.</td>
+                    <td>Multi-node jobs where you need to launch tasks across multiple machines, or one-off interactive commands.</td>
                   </tr>
                 </tbody>
               </table>
@@ -236,11 +271,10 @@
                 <br><br>
                 For <strong>single-node jobs</strong> (the vast majority on SOLAR): no. Your script already
                 runs on the allocated node with access to all requested GPUs. Call <code>python train.py</code>
-                directly.
+                or <code>torchrun</code> directly.
                 <br><br>
                 <code>srun</code> inside <code>sbatch</code> is needed for <strong>multi-node jobs</strong>,
-                where your script runs on node 1 and <code>srun</code> launches processes on the other
-                allocated nodes.
+                where your script runs on node 1 and <code>srun</code> launches processes across all allocated nodes.
               </div>
             </div>
           </section>
@@ -249,29 +283,34 @@
           <section class="doc-section">
             <h2 id="interactive">Interactive Jobs</h2>
             <p>
-              For debugging and short tasks, request an interactive session. You can use either
-              <code>salloc</code> or <code>srun --pty</code>:
+              For debugging and short tasks, request an interactive session using <code>salloc</code> (or
+              <code>srun --pty bash</code>). On SOLAR, interactive jobs are restricted to <code>*-debug</code>
+              partitions (max <strong>8 hours</strong>):
             </p>
             <div class="code-block">
-              <span class="code-label">Using salloc (recommended)</span>
-              <pre>salloc --gres=gpu:1 --cpus-per-task=4 --mem=16G</pre>
+              <span class="code-label">Interactive job on your lab's nodes (auto-routed to &lt;lab&gt;-debug)</span>
+              <pre>salloc --gres=gpu:1 --cpus-per-task=4 --mem=16G --time=0-02:00</pre>
             </div>
             <div class="code-block">
-              <span class="code-label">Using srun (alternative, same result)</span>
-              <pre>srun --gres=gpu:1 --cpus-per-task=4 --mem=16G --pty bash</pre>
+              <span class="code-label">Interactive job on any available GPU across the cluster</span>
+              <pre>salloc -p cs-gpu-research-debug --gres=gpu:1 --cpus-per-task=4 --mem=16G --time=0-02:00</pre>
             </div>
-            <p>Both give you a shell on a compute node with your requested resources. The difference:</p>
-            <ul>
-              <li><code>salloc</code> creates the allocation and drops you into a shell. If you exit, the allocation stays until it times out (useful with <code>tmux</code>).</li>
-              <li><code>srun --pty bash</code> creates the allocation and runs bash as a job step. When you exit, the allocation ends immediately.</li>
-            </ul>
             <div class="code-block">
               <span class="code-label">Specific GPU type and node</span>
-              <pre>salloc --gres=gpu:a40:2 --cpus-per-task=8 --mem=16G -w cs-venus-07</pre>
+              <pre>salloc --gres=gpu:a40:2 --cpus-per-task=8 --mem=32G --time=0-02:00 -w cs-venus-07</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">Alternative using srun</span>
+              <pre>srun --gres=gpu:1 --cpus-per-task=4 --mem=16G --time=0-02:00 --pty bash</pre>
             </div>
             <div class="callout callout-info">
               <span class="material-symbols-outlined">lightbulb</span>
-              <div>Interactive jobs are limited to <strong>8 hours</strong>. For longer work, use batch jobs with <code>sbatch</code>.</div>
+              <div>
+                Because SOLAR enables <code>use_interactive_step</code>, <code>salloc</code> drops you directly onto
+                the compute node. <strong>Typing <code>exit</code> immediately ends your allocation.</strong>
+                To survive laptop disconnects, start <code>tmux</code> on <code>solar.cs.sfu.ca</code> first, run
+                <code>salloc</code> inside tmux, and detach (<code>Ctrl+b, d</code>) without exiting.
+              </div>
             </div>
           </section>
 
@@ -280,24 +319,22 @@
             <h2 id="batch">Batch Jobs (sbatch)</h2>
             <p>
               For experiments and training runs, create a script with <code>#SBATCH</code> directives and submit it
-              with <code>sbatch</code>. Slurm allocates resources, runs your script on the allocated node, and
-              writes output to a file. No need to stay logged in.
+              with <code>sbatch</code>. Always set <code>--time</code> and <code>--mem</code> explicitly.
             </p>
 
             <h3>Single-GPU job (most common)</h3>
-            <p>
-              Your script runs directly on the allocated node. Slurm has already given you the GPU, CPU,
-              and memory &mdash; just call <code>python</code> directly.
-            </p>
             <div class="code-block">
               <span class="code-label">my_experiment.sh</span>
               <pre>#!/bin/bash
 #SBATCH -J my_experiment         # Job name shown in squeue
-#SBATCH --gres=gpu:1             # Request 1 GPU
-#SBATCH --time=0-08:00           # Max wall time: 8 hours
-#SBATCH --mem=32G                # CPU memory
+#SBATCH --gres=gpu:1             # Request 1 GPU (or e.g. gpu:l40s:1)
+#SBATCH --time=1-00:00:00        # Max wall time: 1 day (auto-routes to &lt;lab&gt;-short)
+#SBATCH --mem=32G                # CPU memory (enforced via cgroups)
 #SBATCH --cpus-per-task=4        # CPU threads
 #SBATCH --output=%N-%j.out       # Output file: hostname-jobid.out
+# Optional: uncomment to run on any lab's idle nodes (preemptible):
+##SBATCH -p cs-gpu-research
+##SBATCH --requeue
 
 source ~/miniconda3/etc/profile.d/conda.sh
 conda activate pytorch_env
@@ -307,16 +344,14 @@ python main.py --batch-size 256 --epochs 100</pre>
 
             <h3>Multi-GPU job (single node)</h3>
             <p>
-              Requesting multiple GPUs works the same way &mdash; just set <code>--gres=gpu:N</code>.
-              How you <em>launch</em> your code depends on what you're running. There is no single
-              correct way; it depends on your framework and use case.
+              Request multiple GPUs with <code>--gres=gpu:N</code>. How you launch your code depends on your framework:
             </p>
             <div class="code-block">
               <span class="code-label">Example 1: Code that handles multi-GPU internally (vLLM, HuggingFace, etc.)</span>
               <pre>#!/bin/bash
 #SBATCH -J inference
 #SBATCH --gres=gpu:4
-#SBATCH --time=0-02:00
+#SBATCH --time=0-04:00:00
 #SBATCH --mem=128G
 #SBATCH --cpus-per-task=16
 #SBATCH --output=%N-%j.out
@@ -327,11 +362,11 @@ conda activate my_env
 python run_inference.py --tensor-parallel-size 4</pre>
             </div>
             <div class="code-block">
-              <span class="code-label">Example 2: PyTorch DDP training (use torchrun to spawn processes)</span>
+              <span class="code-label">Example 2: PyTorch DDP training (use torchrun to spawn 1 process per GPU)</span>
               <pre>#!/bin/bash
 #SBATCH -J ddp_training
 #SBATCH --gres=gpu:4
-#SBATCH --time=0-03:00
+#SBATCH --time=1-00:00:00
 #SBATCH --mem=128G
 #SBATCH --cpus-per-task=16
 #SBATCH --output=%N-%j.out
@@ -339,13 +374,11 @@ python run_inference.py --tensor-parallel-size 4</pre>
 source ~/miniconda3/etc/profile.d/conda.sh
 conda activate pytorch_env
 
-torchrun --nproc_per_node=4 train_ddp.py --batch-size 1024</pre>
+torchrun --standalone --nproc_per_node=4 train_ddp.py --batch-size 1024</pre>
             </div>
             <p>
-              In both cases, <code>srun</code> is not needed. Slurm allocates the GPUs; your code or
-              its launcher (<code>torchrun</code>, <code>accelerate launch</code>, etc.) decides how
-              to use them. Only use <code>torchrun</code> if your code is written for PyTorch DDP
-              and expects one process per GPU.
+              In both single-node cases, <code>srun</code> is not needed. Slurm allocates the GPUs; your code or
+              its launcher (<code>torchrun</code>, <code>accelerate launch</code>, etc.) spawns worker processes.
             </p>
 
             <h3>Submit and manage</h3>
@@ -356,163 +389,47 @@ sbatch my_experiment.sh
 # Watch output in real time
 tail -f cs-venus-07-12345.out
 
+# Check job status or post-mortem memory/exit code
+squeue -u $USER
+sacct -j 12345 --format=JobID,JobName,Partition,State,ExitCode,Elapsed,MaxRSS
+
 # Cancel a job
 scancel &lt;job_id&gt;</pre>
             </div>
 
             <h3>Job notifications</h3>
-            <p>
-              Slurm can send email notifications when a job starts, finishes, or fails. Add these
-              directives to your sbatch script:
-            </p>
+            <p>Slurm can email you when a job starts, finishes, fails, or is requeued:</p>
             <div class="code-block">
               <span class="code-label">Email notifications</span>
-              <pre>#SBATCH --mail-type=BEGIN,END,FAIL   # When to notify (or use ALL)
-#SBATCH --mail-user=you@sfu.ca       # Your email address</pre>
-            </div>
-            <p>Available <code>--mail-type</code> values:</p>
-            <div class="table-wrap">
-              <table style="min-width:350px">
-                <thead><tr><th>Value</th><th>Notifies when</th></tr></thead>
-                <tbody>
-                  <tr><td><code>BEGIN</code></td><td>Job starts running</td></tr>
-                  <tr><td><code>END</code></td><td>Job finishes (success or failure)</td></tr>
-                  <tr><td><code>FAIL</code></td><td>Job fails or is cancelled</td></tr>
-                  <tr><td><code>REQUEUE</code></td><td>Job is requeued (e.g., after preemption)</td></tr>
-                  <tr><td><code>ALL</code></td><td>All of the above</td></tr>
-                </tbody>
-              </table>
+              <pre>#SBATCH --mail-type=BEGIN,END,FAIL,REQUEUE   # Or use ALL
+#SBATCH --mail-user=you@sfu.ca               # Your email address</pre>
             </div>
             <div class="callout callout-info">
               <span class="material-symbols-outlined">lightbulb</span>
               <div>
-                <strong>Get Slack notifications for your jobs:</strong> Slack channels can have a unique
-                email address that posts incoming emails as messages. In a Slack channel, open
-                <em>Settings &rarr; Integrations &rarr; Send emails to this channel</em> to get the
-                address, then use it as your <code>--mail-user</code>. This way, job start/finish/fail
-                alerts appear directly in Slack.
+                <strong>Get Slack notifications for your jobs:</strong> In a Slack channel, open
+                <em>Settings &rarr; Integrations &rarr; Send emails to this channel</em> to get a unique email
+                address, then use it as your <code>--mail-user</code>.
               </div>
             </div>
           </section>
 
           <!-- Multi-GPU -->
           <section class="doc-section">
-            <h2 id="multi-gpu">Multi-GPU & Distributed Training</h2>
+            <h2 id="multi-gpu">Multi-GPU &amp; Distributed Training</h2>
             <p>
               PyTorch's <a href="https://pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html" target="_blank" rel="noreferrer">DistributedDataParallel</a>
-              (DDP) requires one process per GPU. The recommended way to launch these processes on SOLAR is
-              <code>torchrun</code>, which handles rank assignment, master address, and port automatically.
-            </p>
-
-            <h3>torchrun (recommended)</h3>
-            <p>
-              <a href="https://pytorch.org/docs/stable/elastic/run.html" target="_blank" rel="noreferrer"><code>torchrun</code></a>
-              is PyTorch's official launcher for distributed training. It replaces the older
-              <code>torch.distributed.launch</code>. Use it for single-node multi-GPU jobs:
+              (DDP) requires one process per GPU. For single-node multi-GPU jobs, use
+              <a href="https://pytorch.org/docs/stable/elastic/run.html" target="_blank" rel="noreferrer"><code>torchrun</code></a>:
             </p>
             <div class="code-block">
-              <pre>torchrun --nproc_per_node=4 train_ddp.py --batch-size 1024</pre>
+              <pre>torchrun --standalone --nproc_per_node=4 train_ddp.py --batch-size 1024</pre>
             </div>
 
-            <h3>srun (multi-node only)</h3>
+            <h3>Multi-node DDP (advanced)</h3>
             <p>
-              For jobs spanning multiple nodes, <code>srun</code> is needed to launch processes across machines.
-              In this case you do need <code>--ntasks-per-node</code> to match the GPU count:
-            </p>
-            <div class="code-block">
-              <span class="code-label">Multi-node DDP (advanced)</span>
-              <pre>#SBATCH --nodes=2
-#SBATCH --ntasks-per-node=4   # Match --gres=gpu:4
-#SBATCH --gres=gpu:4
-#SBATCH --cpus-per-task=4
-#SBATCH --mem=128G
-
-srun python train_ddp.py</pre>
-            </div>
-
-            <div class="callout callout-danger">
-              <span class="material-symbols-outlined">warning</span>
-              <div>
-                <strong>Do not use <code>torch.nn.DataParallel</code></strong> &mdash; it is superseded by
-                <a href="https://pytorch.org/docs/stable/generated/torch.nn.parallel.DistributedDataParallel.html" target="_blank" rel="noreferrer">DistributedDataParallel</a>.
-                <code>DataParallel</code> uses threads instead of processes, leading to GIL contention and
-                poor scaling. It can also destabilize nodes.
-              </div>
-            </div>
-            <p>
-              For PyTorch Lightning users, also check the
-              <a href="https://lightning.ai/docs/pytorch/stable/clouds/cluster_advanced.html" target="_blank" rel="noreferrer">Lightning cluster guide</a>.
-            </p>
-          </section>
-
-          <!-- GPU selection -->
-          <section class="doc-section">
-            <h2 id="gpu-selection">GPU Type Selection</h2>
-            <p>
-              Specify the GPU type in the <code>--gres</code> argument. Common types on SOLAR include
-              <code>a40</code>, <code>a100</code>, <code>l40s</code>, <code>a5000</code>, <code>rtx_6000</code>,
-              and <code>2080ti</code>.
-            </p>
-            <div class="code-block">
-              <pre># Request two A100 GPUs
-salloc --gres=gpu:a100:2 --cpus-per-task=8 --mem=32G
-
-# List all available GPU types
-sinfo -o "%N %G"</pre>
-            </div>
-          </section>
-
-          <!-- Do's and Don'ts -->
-          <section class="doc-section">
-            <h2 id="rules">Important Rules</h2>
-            <ul>
-              <li><strong>Do not use <code>nohup</code></strong> to run scripts &mdash; use <code>sbatch</code>. Jobs without an assigned user may be terminated.</li>
-              <li><strong>Do not redefine</strong> the <code>SLURM_*</code> environment variables that Slurm sets.</li>
-              <li><strong>Do not poll Slurm in tight loops</strong> (e.g., <code>watch -n1 squeue</code>).</li>
-              <li><strong>Do not use <code>--qos=overcap</code></strong> &mdash; this option is no longer available on SOLAR.</li>
-              <li><strong>Always specify <code>--mem</code></strong> explicitly. The default may change and break your jobs.</li>
-              <li>If <code>scancel</code> leaves a job in <code>CG</code> (completing) state for more than a few minutes, log out and back in.</li>
-            </ul>
-          </section>
-
-          <!-- Advanced examples -->
-          <section class="doc-section">
-            <h2 id="advanced">Advanced Examples</h2>
-
-            <h3>Handling job preemption</h3>
-            <p>
-              On SOLAR, your job can be preempted (terminated) when a higher-priority job from the
-              node owner's lab needs resources. You can use Slurm's signal mechanism to save a
-              checkpoint before the job is killed:
-            </p>
-            <div class="code-block">
-              <span class="code-label">Preemption-aware sbatch script</span>
-              <pre>#!/bin/bash
-#SBATCH -J resumable_job
-#SBATCH --gres=gpu:1
-#SBATCH --time=1-00:00
-#SBATCH --mem=32G
-#SBATCH --cpus-per-task=4
-#SBATCH --output=%N-%j.out
-#SBATCH --signal=USR1@120        # Send SIGUSR1 120 seconds before time limit
-
-source ~/miniconda3/etc/profile.d/conda.sh
-conda activate my_env
-
-python train.py --checkpoint-dir /project/&lt;lab&gt;/checkpoints/</pre>
-            </div>
-            <p>
-              In your training code, register a signal handler for <code>SIGUSR1</code> to save a checkpoint
-              and exit cleanly. On the next run, resume from the latest checkpoint. See the
-              <a href="https://pytorch.org/tutorials/recipes/recipes/saving_and_loading_a_general_checkpoint.html" target="_blank" rel="noreferrer">PyTorch checkpointing tutorial</a>
-              for details.
-            </p>
-
-            <h3>PyTorch DDP multi-node jobs</h3>
-            <p>
-              For training across multiple nodes, use <code>srun</code> with matching
-              <code>--ntasks-per-node</code> and GPU counts. Slurm sets the environment variables
-              that PyTorch needs for distributed initialization:
+              For jobs spanning multiple nodes, use <code>srun</code> with matching <code>--ntasks-per-node</code>
+              and GPU counts so Slurm launches one process per GPU across every node:
             </p>
             <div class="code-block">
               <span class="code-label">Multi-node DDP sbatch script</span>
@@ -523,22 +440,116 @@ python train.py --checkpoint-dir /project/&lt;lab&gt;/checkpoints/</pre>
 #SBATCH --gres=gpu:4
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=128G
-#SBATCH --time=1-00:00
+#SBATCH --time=1-00:00:00
 #SBATCH --output=%N-%j.out
 
 source ~/miniconda3/etc/profile.d/conda.sh
 conda activate my_env
 
-export MASTER_ADDR=$(scontrol show hostname $SLURM_NODELIST | head -n1)
+export MASTER_ADDR=$(scontrol show hostnames "$SLURM_JOB_NODELIST" | head -n1)
 export MASTER_PORT=29500
 
 srun python train_ddp.py --batch-size 1024</pre>
             </div>
+
+            <div class="callout callout-danger">
+              <span class="material-symbols-outlined">warning</span>
+              <div>
+                <strong>Do not use <code>torch.nn.DataParallel</code></strong> &mdash; it is superseded by
+                <code>DistributedDataParallel</code>. <code>DataParallel</code> uses threads instead of processes,
+                causing GIL contention, imbalanced GPU memory, and poor scaling.
+              </div>
+            </div>
+          </section>
+
+          <!-- GPU selection -->
+          <section class="doc-section">
+            <h2 id="gpu-selection">GPU Type Selection (Exact Slurm GRES Names)</h2>
             <p>
-              For more details, see the
-              <a href="https://pytorch.org/tutorials/intermediate/ddp_series_multinode.html" target="_blank" rel="noreferrer">PyTorch multi-node DDP tutorial</a>
-              and the
-              <a href="https://lightning.ai/docs/pytorch/stable/clouds/cluster_advanced.html" target="_blank" rel="noreferrer">PyTorch Lightning cluster guide</a>.
+              To request a specific GPU model, you must use its <strong>exact Slurm GRES name</strong> (note underscores
+              and prefixes &mdash; e.g., <code>2080_ti</code>, <code>rtx_a5000</code>, <code>quadro_rtx_6000</code>):
+            </p>
+            <div class="table-wrap">
+              <table style="min-width:560px">
+                <thead><tr><th>Slurm GRES Name</th><th>GPU Model</th><th>VRAM</th><th>Nodes</th></tr></thead>
+                <tbody>
+                  <tr><td><code>rtx_pro_6000_blackwell_se</code></td><td>RTX PRO 6000 Blackwell SE</td><td>96 GB</td><td>cs-venus-19, 21</td></tr>
+                  <tr><td><code>rtx_pro_6000_blackwell_max-q</code></td><td>RTX PRO 6000 Blackwell Max-Q</td><td>96 GB</td><td>cs-venus-05</td></tr>
+                  <tr><td><code>a100</code></td><td>NVIDIA A100</td><td>80 GB</td><td>cs-venus-08</td></tr>
+                  <tr><td><code>l40s</code></td><td>NVIDIA L40S</td><td>48 GB</td><td>cs-venus-15&ndash;18, 20</td></tr>
+                  <tr><td><code>a40</code></td><td>NVIDIA A40</td><td>48 GB</td><td>cs-venus-07, 09, 13, 14</td></tr>
+                  <tr><td><code>rtx_6000_ada</code></td><td>RTX 6000 Ada</td><td>48 GB</td><td>cs-bd-01</td></tr>
+                  <tr><td><code>a6000</code></td><td>RTX A6000</td><td>48 GB</td><td>cs-venus-12</td></tr>
+                  <tr><td><code>rtx_a5000</code></td><td>RTX A5000</td><td>24 GB</td><td>cs-venus-06</td></tr>
+                  <tr><td><code>quadro_rtx_6000</code></td><td>Quadro RTX 6000</td><td>24 GB</td><td>cs-venus-01</td></tr>
+                  <tr><td><code>titan_x</code></td><td>TITAN X (Pascal)</td><td>12 GB</td><td>cs-gpu1</td></tr>
+                  <tr><td><code>2080_ti</code></td><td>RTX 2080 Ti</td><td>11 GB</td><td>cs-gpu3, cs-venus-02, 03</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="code-block">
+              <pre># Request two A100 GPUs on the shared debug partition
+salloc -p cs-gpu-research-debug --gres=gpu:a100:2 --cpus-per-task=8 --mem=32G --time=0-02:00
+
+# Verify live GRES names on every node
+sinfo -N -o "%14N %10t %G"</pre>
+            </div>
+          </section>
+
+          <!-- Do's and Don'ts -->
+          <section class="doc-section">
+            <h2 id="rules">Important Rules</h2>
+            <ul>
+              <li><strong>Do not use <code>nohup</code></strong> to run scripts &mdash; use <code>sbatch</code>.</li>
+              <li><strong>Do not redefine</strong> <code>SLURM_*</code> environment variables set by Slurm.</li>
+              <li><strong>Do not poll Slurm in tight loops</strong> (e.g., <code>watch -n1 squeue</code>).</li>
+              <li><strong>Do not use <code>--qos=overcap</code></strong> &mdash; only the <code>normal</code> QoS exists; use <code>-p cs-gpu-research</code> instead.</li>
+              <li><strong>Always specify <code>--mem</code> and <code>--time</code></strong> explicitly. Omitting <code>--mem</code> requests all node RAM (blocking sharing), and omitting <code>--time</code> routes batch jobs into <code>*-debug</code> (8-hour cap).</li>
+              <li>If <code>scancel</code> leaves a job in <code>CG</code> (completing) state for more than a few minutes, wait briefly or contact an admin if it persists.</li>
+            </ul>
+          </section>
+
+          <!-- Advanced examples -->
+          <section class="doc-section">
+            <h2 id="advanced">Advanced Examples</h2>
+
+            <h3>Handling preemption &amp; time-limit checkpointing</h3>
+            <p>
+              When running on shared partitions (<code>cs-gpu-research</code>), your job can be preempted immediately
+              (<code>GraceTime=0</code>) if the owning lab needs its node. Save checkpoints periodically to
+              <code>/project/&lt;lab&gt;/</code> or <code>/home/$USER/</code>, and add <code>#SBATCH --requeue</code>
+              so Slurm automatically re-queues your job if preempted. You can also use <code>--signal=B:USR1@120</code>
+              to catch a warning 120 seconds before hitting your <code>--time</code> wall limit:
+            </p>
+            <div class="code-block">
+              <span class="code-label">Resumable &amp; requeueable sbatch script</span>
+              <pre>#!/bin/bash
+#SBATCH -J resumable_job
+#SBATCH -p cs-gpu-research
+#SBATCH --gres=gpu:l40s:1
+#SBATCH --time=2-00:00:00
+#SBATCH --mem=32G
+#SBATCH --cpus-per-task=4
+#SBATCH --requeue                 # Requeue automatically if preempted
+#SBATCH --signal=B:USR1@120       # Send SIGUSR1 120s before time limit
+#SBATCH --output=%N-%j.out
+
+source ~/miniconda3/etc/profile.d/conda.sh
+conda activate my_env
+
+# Stage dataset to fast node-local SSD ($SLURM_TMPDIR = /localscratch/$USER)
+rsync -a /project/&lt;lab&gt;/my_dataset/ "$SLURM_TMPDIR/my_dataset/"
+
+# Resume automatically from the latest checkpoint in shared storage
+python train.py --data-dir "$SLURM_TMPDIR/my_dataset" \
+                --checkpoint-dir /project/&lt;lab&gt;/checkpoints/run01</pre>
+            </div>
+            <p>
+              See the
+              <a href="https://pytorch.org/tutorials/recipes/recipes/saving_and_loading_a_general_checkpoint.html" target="_blank" rel="noreferrer">PyTorch checkpointing tutorial</a>
+              and
+              <a href="https://lightning.ai/docs/pytorch/stable/clouds/cluster_advanced.html" target="_blank" rel="noreferrer">PyTorch Lightning cluster guide</a>
+              for automatic signal handling and resumption patterns.
             </p>
           </section>
 

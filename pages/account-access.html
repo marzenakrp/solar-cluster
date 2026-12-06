@@ -62,8 +62,8 @@
         <div class="sidebar-section">
           <div class="sidebar-heading">Environment</div>
           <ul class="sidebar-links">
-            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
-            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage &amp; Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA &amp; Drivers</a></li>
           </ul>
         </div>
         <div class="sidebar-section">
@@ -71,7 +71,7 @@
           <ul class="sidebar-links">
             <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
             <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
-            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux &amp; Screen</a></li>
             <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
           </ul>
         </div>
@@ -96,7 +96,7 @@
       <main class="content">
         <div class="content-inner">
           <nav class="breadcrumbs">
-            <a href="../index.html">Home</a> <span class="sep">›</span> Request Account
+            <a href="../index.html">Home</a> <span class="sep">&rsaquo;</span> Request Account
           </nav>
 
           <h1 class="page-title">Requesting Access</h1>
@@ -110,7 +110,7 @@
               <li>Confirm you have an active <strong>SFU computing username</strong>.</li>
               <li>Sign up for the <strong>SFU VCR (Visual Computing Research) Slack workspace</strong> (ask a workspace admin for an invite).</li>
               <li>Join the <code>#solar-users</code> Slack channel.</li>
-              <li>Contact your <strong>lab admin</strong> (see list below) to be added to the appropriate Slurm lab account.</li>
+              <li>Contact your <strong>lab admin</strong> (see list below) to be added to the <code>cs-gpu-research</code> group and your Slurm lab account.</li>
               <li>Add your name, username, and lab association to the <strong>user spreadsheet</strong>.</li>
               <li>Read this documentation (especially the <a href="./slurm.html">Slurm Guide</a>) before running any jobs.</li>
             </ol>
@@ -124,20 +124,22 @@
             </div>
             <div class="callout callout-info">
               <span class="material-symbols-outlined">lightbulb</span>
-              <div>After your first login, try a quick interactive allocation to verify everything works:
-                <code>salloc --gres=gpu:1 --cpus-per-task=2 --mem=8G</code>
+              <div>
+                After your first login, verify your Slurm account with
+                <code>sacctmgr show assoc where user=$USER</code> and try a quick interactive allocation:
+                <code>salloc --gres=gpu:1 --cpus-per-task=2 --mem=8G --time=0-00:30</code>
               </div>
             </div>
           </section>
 
           <section class="doc-section">
-            <h2 id="labs">Lab Accounts & Admins</h2>
+            <h2 id="labs">Lab Accounts &amp; Admins</h2>
             <p>Each lab has a Slurm account and designated admins. <strong>Click a card</strong> to see admin contacts.</p>
             <div class="lab-grid">
               <div class="lab-card" tabindex="0">
                 <div class="lab-card-inner">
                   <div class="lab-card-front">
-                    <div class="lab-name">3DLG (Angel Chang & Manolis Savva)</div>
+                    <div class="lab-name">3DLG (Angel Chang &amp; Manolis Savva)</div>
                     <div class="lab-account">3dlg-hcvc-lab</div>
                   </div>
                   <div class="lab-card-back">
@@ -167,6 +169,30 @@
                   <div class="lab-card-back">
                     <div class="lab-admin-label">Admin</div>
                     <div class="lab-admin-name">Mahdi Miangoleh</div>
+                  </div>
+                </div>
+              </div>
+              <div class="lab-card" tabindex="0">
+                <div class="lab-card-inner">
+                  <div class="lab-card-front">
+                    <div class="lab-name">Apex Lab</div>
+                    <div class="lab-account">apex-lab</div>
+                  </div>
+                  <div class="lab-card-back">
+                    <div class="lab-admin-label">Admin</div>
+                    <div class="lab-admin-name">Contact PI / #solar-users</div>
+                  </div>
+                </div>
+              </div>
+              <div class="lab-card" tabindex="0">
+                <div class="lab-card-inner">
+                  <div class="lab-card-front">
+                    <div class="lab-name">Delta Lab</div>
+                    <div class="lab-account">delta-lab</div>
+                  </div>
+                  <div class="lab-card-back">
+                    <div class="lab-admin-label">Admin</div>
+                    <div class="lab-admin-name">Contact PI / #solar-users</div>
                   </div>
                 </div>
               </div>
@@ -233,8 +259,20 @@
               <div class="lab-card" tabindex="0">
                 <div class="lab-card-inner">
                   <div class="lab-card-front">
+                    <div class="lab-name">Schulte Lab (Oliver Schulte)</div>
+                    <div class="lab-account">cs-schulte</div>
+                  </div>
+                  <div class="lab-card-back">
+                    <div class="lab-admin-label">Admin</div>
+                    <div class="lab-admin-name">Contact PI / #solar-users</div>
+                  </div>
+                </div>
+              </div>
+              <div class="lab-card" tabindex="0">
+                <div class="lab-card-inner">
+                  <div class="lab-card-front">
                     <div class="lab-name">Theia Lab (Andrea Tagliasacchi)</div>
-                    <div class="lab-account">theia-lab</div>
+                    <div class="lab-account">cs-theia</div>
                   </div>
                   <div class="lab-card-back">
                     <div class="lab-admin-label">Admin</div>
@@ -251,6 +289,18 @@
                   <div class="lab-card-back">
                     <div class="lab-admin-label">Admin</div>
                     <div class="lab-admin-name">Hassan S Shavarani</div>
+                  </div>
+                </div>
+              </div>
+              <div class="lab-card" tabindex="0">
+                <div class="lab-card-inner">
+                  <div class="lab-card-front">
+                    <div class="lab-name">MPCS / Big Data</div>
+                    <div class="lab-account">bigdata / mpcs</div>
+                  </div>
+                  <div class="lab-card-back">
+                    <div class="lab-admin-label">Admin</div>
+                    <div class="lab-admin-name">CS ITS / Program Admin</div>
                   </div>
                 </div>
               </div>

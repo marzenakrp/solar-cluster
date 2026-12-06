@@ -62,8 +62,8 @@
         <div class="sidebar-section">
           <div class="sidebar-heading">Environment</div>
           <ul class="sidebar-links">
-            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
-            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage &amp; Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA &amp; Drivers</a></li>
           </ul>
         </div>
         <div class="sidebar-section">
@@ -71,7 +71,7 @@
           <ul class="sidebar-links">
             <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
             <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
-            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux &amp; Screen</a></li>
             <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
           </ul>
         </div>
@@ -96,7 +96,7 @@
       <main class="content">
         <div class="content-inner">
           <nav class="breadcrumbs">
-            <a href="../index.html">Home</a> <span class="sep">›</span> <a href="./jupyter.html">Guides</a> <span class="sep">›</span> Jupyter Notebooks
+            <a href="../index.html">Home</a> <span class="sep">&rsaquo;</span> <a href="./jupyter.html">Guides</a> <span class="sep">&rsaquo;</span> Jupyter Notebooks
           </nav>
 
           <h1 class="page-title">Jupyter Notebooks</h1>
@@ -108,13 +108,12 @@
           <section class="doc-section">
             <h2 id="overview">How It Works</h2>
             <p>
-              You cannot run Jupyter directly on the login node (it's too resource-intensive). Instead, the
-              workflow is:
+              Do not run Jupyter directly on the login node. Instead, the workflow is:
             </p>
             <ol>
               <li>Request a Slurm allocation on a compute node.</li>
               <li>Start a Jupyter server on the compute node.</li>
-              <li>Create an SSH tunnel from your local machine to the compute node (through the head node).</li>
+              <li>Create an SSH tunnel from your local machine to the compute node (through <code>solar.cs.sfu.ca</code>).</li>
               <li>Open the Jupyter URL in your local browser.</li>
             </ol>
           </section>
@@ -123,14 +122,14 @@
             <h2 id="step-by-step">Step-by-Step Guide</h2>
 
             <h3>1. Request a Slurm allocation</h3>
-            <p>SSH into the head node and request an interactive allocation:</p>
+            <p>SSH into the head node and request an interactive allocation (add <code>-p cs-gpu-research-debug</code> to use any lab's idle GPU):</p>
             <div class="code-block">
               <span class="code-label">On the head node</span>
-              <pre>salloc --gres=gpu:1 --cpus-per-task=4 --mem=16G</pre>
+              <pre>salloc --gres=gpu:1 --cpus-per-task=4 --mem=16G --time=0-04:00</pre>
             </div>
-            <p>Note which compute node you are assigned (e.g., <code>cs-venus-08</code>). You can check with:</p>
+            <p>Slurm drops you directly onto your allocated compute node. Check its hostname (e.g., <code>cs-venus-08</code>):</p>
             <div class="code-block">
-              <pre>echo $SLURMD_NODENAME</pre>
+              <pre>hostname</pre>
             </div>
 
             <h3>2. Start Jupyter on the compute node</h3>
@@ -142,32 +141,30 @@ jupyter lab --no-browser --port=8888 --ip=0.0.0.0</pre>
             </div>
             <p>
               Jupyter will print a URL with a token, like
-              <code>http://127.0.0.1:8888/lab?token=abc123...</code>. Keep this terminal open.
+              <code>http://127.0.0.1:8888/lab?token=abc123...</code>. Keep this terminal open (or run it inside <code>tmux</code>).
             </p>
 
             <h3>3. Create an SSH tunnel from your local machine</h3>
-            <p>Open a <strong>new terminal on your local machine</strong> and create a two-hop SSH tunnel:</p>
+            <p>Open a <strong>new terminal on your local machine</strong> and forward the port through <code>solar.cs.sfu.ca</code>:</p>
             <div class="code-block">
               <span class="code-label">On your local machine</span>
-              <pre>ssh -p24 -L 8888:cs-venus-08:8888 &lt;computingid&gt;@solar.cs.sfu.ca</pre>
+              <pre>ssh -p24 -N -L 8888:cs-venus-08:8888 &lt;computingid&gt;@solar.cs.sfu.ca</pre>
             </div>
             <p>
-              Replace <code>cs-venus-08</code> with the actual node name from step 1, and <code>8888</code> with
+              Replace <code>cs-venus-08</code> with your allocated node name from step 1, and <code>8888</code> with
               the port you chose.
             </p>
 
             <h3>4. Open in your browser</h3>
             <p>
-              Navigate to the URL that Jupyter printed (the one with the token). It should open in your browser
-              and connect to the GPU-enabled compute node.
+              Paste the URL printed by Jupyter (including the <code>?token=...</code>) into your local browser.
             </p>
           </section>
 
           <section class="doc-section">
             <h2 id="sbatch">Running Jupyter via sbatch</h2>
             <p>
-              For longer sessions, you can launch Jupyter inside a batch script so it persists even if you
-              disconnect:
+              For longer sessions (or so Jupyter keeps running if your laptop disconnects), submit it via <code>sbatch</code>:
             </p>
             <div class="code-block">
               <span class="code-label">jupyter_server.sh</span>
@@ -176,7 +173,7 @@ jupyter lab --no-browser --port=8888 --ip=0.0.0.0</pre>
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
 #SBATCH --mem=16G
-#SBATCH --time=0-08:00
+#SBATCH --time=0-08:00:00
 #SBATCH --output=jupyter-%j.log
 
 source ~/miniconda3/etc/profile.d/conda.sh
@@ -184,13 +181,13 @@ conda activate pytorch_env
 
 PORT=8888
 echo "Jupyter running on $(hostname):$PORT"
-echo "Create tunnel: ssh -p24 -L $PORT:$(hostname):$PORT &lt;id&gt;@solar.cs.sfu.ca"
+echo "Create tunnel: ssh -p24 -N -L $PORT:$(hostname):$PORT $USER@solar.cs.sfu.ca"
 
 jupyter lab --no-browser --port=$PORT --ip=0.0.0.0</pre>
             </div>
             <div class="code-block">
               <pre>sbatch jupyter_server.sh
-# Check the log for the node name and token:
+# Check the log for the node name, tunnel command, and token:
 cat jupyter-&lt;jobid&gt;.log</pre>
             </div>
           </section>
@@ -198,16 +195,16 @@ cat jupyter-&lt;jobid&gt;.log</pre>
           <section class="doc-section">
             <h2 id="tips">Tips</h2>
             <ul>
-              <li>If port 8888 is already in use, try another port (8889, 8890, etc.).</li>
-              <li>Use <code>tmux</code> on the head node to keep your allocation alive if you disconnect (see <a href="./tmux.html">tmux guide</a>).</li>
-              <li>Install Jupyter in your conda environment: <code>conda install jupyterlab</code>.</li>
-              <li>For JupyterHub-style access, ask your lab admin if a shared setup is available.</li>
+              <li>If port 8888 is already in use on that compute node, pick another port (e.g., 8889, 8890, or <code>$((8000 + SLURM_JOB_ID % 1000))</code>).</li>
+              <li>Use <code>tmux</code> on the head node before running <code>salloc</code> so your interactive session survives Wi-Fi drops (see <a href="./tmux.html">tmux guide</a>).</li>
+              <li>Install Jupyter in your environment: <code>pip install jupyterlab</code>.</li>
             </ul>
             <div class="callout callout-warn">
               <span class="material-symbols-outlined">warning</span>
               <div>
-                Remember that interactive allocations are limited to <strong>8 hours</strong>. For longer
-                sessions, use the <code>sbatch</code> approach above.
+                Remember that interactive allocations (<code>salloc</code>) are limited to <strong>8 hours</strong> on
+                <code>*-debug</code> partitions. Remember to <code>scancel</code> your Jupyter batch job when you're done so
+                you don't leave GPUs idle.
               </div>
             </div>
           </section>
@@ -215,7 +212,7 @@ cat jupyter-&lt;jobid&gt;.log</pre>
           <footer class="page-footer">
             <span>SOLAR Cluster Documentation &mdash; SFU CS</span>
             <div class="prev-next">
-              <a href="./cuda.html"><span class="material-symbols-outlined">arrow_back</span> CUDA & Drivers</a>
+              <a href="./cuda.html"><span class="material-symbols-outlined">arrow_back</span> CUDA &amp; Drivers</a>
               <a href="./vscode.html">Next: VSCode Remote <span class="material-symbols-outlined">arrow_forward</span></a>
             </div>
           </footer>

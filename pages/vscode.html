@@ -62,8 +62,8 @@
         <div class="sidebar-section">
           <div class="sidebar-heading">Environment</div>
           <ul class="sidebar-links">
-            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
-            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage &amp; Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA &amp; Drivers</a></li>
           </ul>
         </div>
         <div class="sidebar-section">
@@ -71,7 +71,7 @@
           <ul class="sidebar-links">
             <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
             <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
-            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux &amp; Screen</a></li>
             <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
           </ul>
         </div>
@@ -96,7 +96,7 @@
       <main class="content">
         <div class="content-inner">
           <nav class="breadcrumbs">
-            <a href="../index.html">Home</a> <span class="sep">›</span> <a href="./jupyter.html">Guides</a> <span class="sep">›</span> VSCode Remote SSH
+            <a href="../index.html">Home</a> <span class="sep">&rsaquo;</span> <a href="./jupyter.html">Guides</a> <span class="sep">&rsaquo;</span> VSCode Remote SSH
           </nav>
 
           <h1 class="page-title">VSCode Remote SSH</h1>
@@ -108,10 +108,10 @@
           <section class="doc-section">
             <h2 id="setup">SSH Config Setup</h2>
             <p>
-              SOLAR uses a non-standard SSH port (<strong>24</strong>). You need to configure this in your
-              local SSH config file so VSCode can connect.
+              SOLAR uses SSH port <strong>24</strong>. Add the following to <code>~/.ssh/config</code> on your
+              local machine so VSCode can connect both to the head node and (via <code>ProxyJump</code>) to any
+              allocated compute node:
             </p>
-            <p>Edit (or create) <code>~/.ssh/config</code> on your local machine:</p>
             <div class="code-block">
               <span class="code-label">~/.ssh/config</span>
               <pre>Host solar
@@ -119,15 +119,15 @@
     User &lt;your_computing_id&gt;
     Port 24
 
-Host solar-node-*
-    HostName %h
+Host cs-venus-* cs-gpu* cs-bd-*
     User &lt;your_computing_id&gt;
     Port 24
     ProxyJump solar</pre>
             </div>
             <p>
-              The <code>solar-node-*</code> entry lets you connect directly to compute nodes by jumping
-              through the head node (requires an active Slurm allocation on that node).
+              The wildcard rule lets you connect directly to any compute node (e.g., <code>cs-venus-08</code>,
+              <code>cs-venus-19</code>, <code>cs-bd-01</code>) by jumping through <code>solar</code>, provided you
+              hold an active Slurm allocation on that node.
             </p>
           </section>
 
@@ -152,21 +152,22 @@ Host solar-node-*
           <section class="doc-section">
             <h2 id="connect-compute">Connecting to a Compute Node</h2>
             <p>
-              To get GPU access in VSCode (e.g., for debugging with breakpoints), connect to an allocated
+              To get GPU access in VSCode (e.g., for interactive debugging with breakpoints), connect to an allocated
               compute node through the head node:
             </p>
             <ol>
-              <li>SSH into the head node and request an allocation:
-                <div class="code-block"><pre>salloc --gres=gpu:1 --cpus-per-task=4 --mem=16G -w cs-venus-08</pre></div>
+              <li>SSH into the head node (inside <code>tmux</code> so it stays alive) and request an allocation:
+                <div class="code-block"><pre>salloc --gres=gpu:1 --cpus-per-task=4 --mem=16G --time=0-02:00 -w cs-venus-08</pre></div>
               </li>
-              <li>In VSCode, connect to <code>solar-node-cs-venus-08</code> (the ProxyJump config handles the hop).</li>
-              <li>VSCode will tunnel through the head node and connect directly to the compute node.</li>
+              <li>In VSCode, run <strong>"Remote-SSH: Connect to Host"</strong> and enter <code>cs-venus-08</code> (matching your allocated node).</li>
+              <li>VSCode will jump through <code>solar</code> and connect directly to the compute node.</li>
             </ol>
             <div class="callout callout-info">
               <span class="material-symbols-outlined">lightbulb</span>
               <div>
-                The SSH session to the compute node will be terminated automatically when your Slurm allocation
-                expires. Save your work before the allocation time runs out.
+                Your SSH session on the compute node is managed by Slurm and terminates automatically when your
+                allocation ends. Because <code>/home</code> is shared across all nodes via BeeGFS, your files and
+                <code>~/.vscode-server</code> settings stay consistent across nodes.
               </div>
             </div>
           </section>
@@ -176,7 +177,7 @@ Host solar-node-*
             <p>These extensions work well with remote HPC development:</p>
             <ul>
               <li><strong>Python</strong> &mdash; IntelliSense, debugging, linting for Python code.</li>
-              <li><strong>Jupyter</strong> &mdash; Run notebooks directly in VSCode (still needs a Slurm allocation for GPU).</li>
+              <li><strong>Jupyter</strong> &mdash; Run notebooks directly in VSCode (connect to an allocated compute node for GPU).</li>
               <li><strong>Remote - SSH</strong> &mdash; Core extension for remote connections.</li>
               <li><strong>GitLens</strong> &mdash; Enhanced Git integration.</li>
             </ul>
@@ -185,10 +186,10 @@ Host solar-node-*
           <section class="doc-section">
             <h2 id="troubleshooting">Troubleshooting</h2>
             <ul>
-              <li><strong>Connection timeout:</strong> Make sure you're using port 24 in your SSH config. Verify with <code>ssh solar</code> from terminal first.</li>
-              <li><strong>Cannot connect to compute node:</strong> Ensure you have an active Slurm allocation on that node. Check with <code>squeue -u $USER</code>.</li>
-              <li><strong>VSCode server fails to install:</strong> The head node has limited disk in <code>/home</code>. Check your quota with <code>quota -s</code>. VSCode server installs to <code>~/.vscode-server/</code>.</li>
-              <li><strong>Extensions not working:</strong> Extensions run on the remote side. Install them in the remote window, not locally.</li>
+              <li><strong>Connection timeout:</strong> Verify <code>Port 24</code> is set in <code>~/.ssh/config</code> and test <code>ssh solar</code> from your terminal first.</li>
+              <li><strong>Cannot connect to compute node:</strong> Ensure you have an active Slurm allocation on that exact node (check <code>squeue -u $USER</code>).</li>
+              <li><strong>VSCode server issues:</strong> Check disk usage in <code>~/.vscode-server</code> with <code>du -sh ~/.vscode-server</code>; if corrupted, remove it and reconnect.</li>
+              <li><strong>Extensions not working:</strong> Extensions run on the remote side &mdash; install them in the remote VSCode window, not locally.</li>
             </ul>
           </section>
 
@@ -196,7 +197,7 @@ Host solar-node-*
             <span>SOLAR Cluster Documentation &mdash; SFU CS</span>
             <div class="prev-next">
               <a href="./jupyter.html"><span class="material-symbols-outlined">arrow_back</span> Jupyter Notebooks</a>
-              <a href="./tmux.html">Next: tmux & Screen <span class="material-symbols-outlined">arrow_forward</span></a>
+              <a href="./tmux.html">Next: tmux &amp; Screen <span class="material-symbols-outlined">arrow_forward</span></a>
             </div>
           </footer>
         </div>

@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>CUDA & GPU Drivers | SOLAR Cluster Docs</title>
+    <title>CUDA &amp; GPU Drivers | SOLAR Cluster Docs</title>
     <link rel="stylesheet" href="../styles.css" />
   </head>
   <body data-page="cuda">
@@ -62,8 +62,8 @@
         <div class="sidebar-section">
           <div class="sidebar-heading">Environment</div>
           <ul class="sidebar-links">
-            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
-            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage &amp; Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA &amp; Drivers</a></li>
           </ul>
         </div>
         <div class="sidebar-section">
@@ -71,7 +71,7 @@
           <ul class="sidebar-links">
             <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
             <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
-            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux &amp; Screen</a></li>
             <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
           </ul>
         </div>
@@ -96,12 +96,13 @@
       <main class="content">
         <div class="content-inner">
           <nav class="breadcrumbs">
-            <a href="../index.html">Home</a> <span class="sep">›</span> CUDA & GPU Drivers
+            <a href="../index.html">Home</a> <span class="sep">&rsaquo;</span> CUDA &amp; GPU Drivers
           </nav>
 
-          <h1 class="page-title">CUDA & GPU Drivers</h1>
+          <h1 class="page-title">CUDA &amp; GPU Drivers</h1>
           <p class="page-subtitle">
-            Understanding how CUDA versions, GPU drivers, and ML framework compatibility work on the cluster.
+            Understanding NVIDIA drivers, CVMFS CUDA modules, GPU architectures (from Pascal to Blackwell),
+            and framework compatibility on SOLAR.
           </p>
 
           <section class="doc-section">
@@ -110,57 +111,59 @@
               CUDA is NVIDIA's parallel computing platform. There are two key components to understand:
             </p>
             <ul>
-              <li><strong>NVIDIA driver</strong> &mdash; installed system-wide on each node by admins. Determines the maximum CUDA version supported.</li>
-              <li><strong>CUDA toolkit</strong> &mdash; included in your conda/pip environment alongside PyTorch or TensorFlow. This is what your code actually uses.</li>
+              <li><strong>NVIDIA driver</strong> &mdash; installed system-wide on each compute node (currently <strong>580.x</strong> and <strong>595.x</strong> on Ubuntu 24.04, supporting up to <strong>CUDA 13.0+</strong>).</li>
+              <li><strong>CUDA runtime / toolkit</strong> &mdash; bundled inside your PyTorch/TensorFlow pip wheels, or loaded via CVMFS modules (<code>module load LIB/CUDA/12.8</code>, <code>12.9</code>, <code>13.0</code>, etc.) when compiling custom CUDA extensions with <code>nvcc</code>.</li>
             </ul>
             <p>
-              The driver is backward-compatible: a newer driver supports older CUDA toolkit versions. You do
-              <strong>not</strong> need to match the driver CUDA version exactly &mdash; your toolkit version just
-              needs to be less than or equal to what the driver supports.
+              The driver is backward-compatible: your CUDA toolkit version just needs to be less than or equal to what
+              the node's driver supports, and your PyTorch build must include kernels for your GPU's compute capability.
             </p>
           </section>
 
           <section class="doc-section">
             <h2 id="check">Checking Versions</h2>
-            <p>Run these commands <strong>inside a Slurm allocation</strong> (not on the head node, which has no GPUs):</p>
+            <p>Run these commands <strong>inside a Slurm GPU allocation</strong> (not on the head node, which has no GPUs):</p>
             <div class="code-block">
               <span class="code-label">Check driver version and max supported CUDA</span>
               <pre>nvidia-smi</pre>
             </div>
-            <p>
-              The top-right of the <code>nvidia-smi</code> output shows the driver version and the maximum
-              CUDA version it supports (e.g., "CUDA Version: 12.2").
-            </p>
             <div class="code-block">
-              <span class="code-label">Check your PyTorch CUDA version</span>
-              <pre>python -c "import torch; print('CUDA:', torch.version.cuda); print('Available:', torch.cuda.is_available()); print('Device:', torch.cuda.get_device_name(0))"</pre>
+              <span class="code-label">Check your PyTorch CUDA version and compute capability</span>
+              <pre>python -c "import torch; print('PyTorch:', torch.__version__, 'CUDA:', torch.version.cuda, 'Device:', torch.cuda.get_device_name(0), 'CC:', torch.cuda.get_device_capability(0))"</pre>
             </div>
             <div class="code-block">
-              <span class="code-label">Check CUDA toolkit version (if installed)</span>
-              <pre>nvcc --version</pre>
+              <span class="code-label">Load a CUDA toolkit module (for compiling custom kernels / flash-attn / nvcc)</span>
+              <pre>module avail LIB/CUDA
+module load LIB/CUDA/12.8
+nvcc --version</pre>
             </div>
           </section>
 
           <section class="doc-section">
             <h2 id="compatibility">Framework Compatibility</h2>
             <p>
-              When installing PyTorch or TensorFlow, choose a CUDA version that is supported by the node's
-              driver. For most SOLAR nodes, CUDA 11.8 and 12.x work well.
+              SOLAR compute nodes run recent 580.x/595.x drivers, so CUDA 12.x (especially <strong>CUDA 12.8+</strong>)
+              is recommended. PyTorch has deprecated conda packages &mdash; install with <code>pip</code> instead:
             </p>
 
-            <h3>PyTorch</h3>
+            <h3>PyTorch (Recommended: CUDA 12.8+)</h3>
             <div class="code-block">
-              <span class="code-label">Install with CUDA 12.1 (recommended)</span>
-              <pre>conda install pytorch torchvision torchaudio pytorch-cuda=12.1 -c pytorch -c nvidia</pre>
+              <span class="code-label">Install PyTorch with CUDA 12.8 (supports Turing, Ampere, Ada, and Blackwell)</span>
+              <pre>pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128</pre>
             </div>
-            <div class="code-block">
-              <span class="code-label">Install with CUDA 11.8 (older nodes)</span>
-              <pre>conda install pytorch torchvision torchaudio pytorch-cuda=11.8 -c pytorch -c nvidia</pre>
+            <div class="callout callout-warn">
+              <span class="material-symbols-outlined">warning</span>
+              <div>
+                <strong>Blackwell GPUs (<code>cs-venus-05</code>, <code>cs-venus-19</code>, <code>cs-venus-21</code>)</strong>
+                use compute capability <strong>SM 12.0</strong> and require <strong>PyTorch 2.7+ with CUDA 12.8+</strong>.
+                Older CUDA 11.8/12.1/12.4 wheels will fail with <code>no kernel image is available for execution on the device</code>.
+                Conversely, <strong>TITAN X Pascal (<code>cs-gpu1</code>, SM 6.1)</strong> is dropped by newer PyTorch 2.7+ CUDA 12.8 wheels.
+              </div>
             </div>
 
             <h3>TensorFlow</h3>
             <div class="code-block">
-              <pre>pip install tensorflow[and-cuda]</pre>
+              <pre>pip install "tensorflow[and-cuda]"</pre>
             </div>
 
             <div class="callout callout-info">
@@ -168,7 +171,7 @@
               <div>
                 Check the official compatibility matrices before installing:
                 <ul style="margin:6px 0 0;padding-left:18px">
-                  <li><a href="https://pytorch.org/get-started/previous-versions/" target="_blank" rel="noreferrer">PyTorch version matrix</a></li>
+                  <li><a href="https://pytorch.org/get-started/locally/" target="_blank" rel="noreferrer">PyTorch install matrix</a></li>
                   <li><a href="https://www.tensorflow.org/install/source#gpu" target="_blank" rel="noreferrer">TensorFlow GPU support table</a></li>
                 </ul>
               </div>
@@ -178,29 +181,32 @@
           <section class="doc-section">
             <h2 id="gpu-architectures">GPU Architectures on SOLAR</h2>
             <p>
-              Different GPU models support different CUDA compute capabilities. This affects which operations
-              are available and performance characteristics:
+              Different GPU models support different CUDA compute capabilities and tensor core precisions:
             </p>
             <div class="table-wrap">
-              <table style="min-width:650px">
-                <thead><tr><th>GPU</th><th>Architecture</th><th>Compute Capability</th><th>VRAM</th><th>Supported Precisions</th></tr></thead>
+              <table style="min-width:680px">
+                <thead><tr><th>GPU Model</th><th>Slurm GRES</th><th>Architecture</th><th>Compute Cap.</th><th>VRAM</th><th>Supported Precisions</th></tr></thead>
                 <tbody>
-                  <tr><td>RTX 2080 Ti</td><td>Turing</td><td>7.5</td><td>11 GB</td><td>FP32, FP16, INT8</td></tr>
-                  <tr><td>Quadro RTX 6000</td><td>Turing</td><td>7.5</td><td>24 GB</td><td>FP32, FP16, INT8</td></tr>
-                  <tr><td>RTX A5000</td><td>Ampere</td><td>8.6</td><td>24 GB</td><td>FP32, TF32, BF16, FP16, INT8</td></tr>
-                  <tr><td>A40</td><td>Ampere</td><td>8.6</td><td>48 GB</td><td>FP32, TF32, BF16, FP16, INT8</td></tr>
-                  <tr><td>RTX A6000</td><td>Ampere</td><td>8.6</td><td>48 GB</td><td>FP32, TF32, BF16, FP16, INT8</td></tr>
-                  <tr><td>A100</td><td>Ampere</td><td>8.0</td><td>80 GB</td><td>FP64, FP32, TF32, BF16, FP16, INT8, INT4</td></tr>
-                  <tr><td>L40S</td><td>Ada Lovelace</td><td>8.9</td><td>48 GB</td><td>FP32, TF32, BF16, FP16, FP8, INT8</td></tr>
+                  <tr><td>TITAN X (Pascal)</td><td><code>titan_x</code></td><td>Pascal</td><td>6.1</td><td>12 GB</td><td>FP32, INT8</td></tr>
+                  <tr><td>RTX 2080 Ti</td><td><code>2080_ti</code></td><td>Turing</td><td>7.5</td><td>11 GB</td><td>FP32, FP16, INT8</td></tr>
+                  <tr><td>Quadro RTX 6000</td><td><code>quadro_rtx_6000</code></td><td>Turing</td><td>7.5</td><td>24 GB</td><td>FP32, FP16, INT8</td></tr>
+                  <tr><td>RTX A5000</td><td><code>rtx_a5000</code></td><td>Ampere</td><td>8.6</td><td>24 GB</td><td>FP32, TF32, BF16, FP16, INT8</td></tr>
+                  <tr><td>A40</td><td><code>a40</code></td><td>Ampere</td><td>8.6</td><td>48 GB</td><td>FP32, TF32, BF16, FP16, INT8</td></tr>
+                  <tr><td>RTX A6000</td><td><code>a6000</code></td><td>Ampere</td><td>8.6</td><td>48 GB</td><td>FP32, TF32, BF16, FP16, INT8</td></tr>
+                  <tr><td>A100</td><td><code>a100</code></td><td>Ampere</td><td>8.0</td><td>80 GB</td><td>FP64, FP32, TF32, BF16, FP16, INT8, INT4</td></tr>
+                  <tr><td>L40S</td><td><code>l40s</code></td><td>Ada Lovelace</td><td>8.9</td><td>48 GB</td><td>FP32, TF32, BF16, FP16, FP8, INT8</td></tr>
+                  <tr><td>RTX 6000 Ada</td><td><code>rtx_6000_ada</code></td><td>Ada Lovelace</td><td>8.9</td><td>48 GB</td><td>FP32, TF32, BF16, FP16, FP8, INT8</td></tr>
+                  <tr><td>RTX PRO 6000 Blackwell Max-Q</td><td><code>rtx_pro_6000_blackwell_max-q</code></td><td>Blackwell</td><td>12.0</td><td>96 GB</td><td>FP32, TF32, BF16, FP16, FP8, FP4, INT8</td></tr>
+                  <tr><td>RTX PRO 6000 Blackwell SE</td><td><code>rtx_pro_6000_blackwell_se</code></td><td>Blackwell</td><td>12.0</td><td>96 GB</td><td>FP32, TF32, BF16, FP16, FP8, FP4, INT8</td></tr>
                 </tbody>
               </table>
             </div>
             <div class="callout callout-info">
               <span class="material-symbols-outlined">lightbulb</span>
               <div>
-                <strong>Turing GPUs</strong> (2080 Ti, RTX 6000) support FP16 via tensor cores but
-                <strong>do not</strong> support BF16 or TF32. If your code defaults to BF16, it will
-                fall back to FP32 on these cards. Use <code>dtype=torch.float16</code> explicitly.
+                <strong>Turing GPUs</strong> (<code>2080_ti</code>, <code>quadro_rtx_6000</code>) support FP16 via
+                tensor cores but <strong>do not</strong> support BF16 or TF32. Use <code>dtype=torch.float16</code>
+                with <code>GradScaler</code> on Turing cards, and <code>torch.bfloat16</code> on Ampere, Ada, and Blackwell.
               </div>
             </div>
           </section>
@@ -208,47 +214,50 @@
           <section class="doc-section">
             <h2 id="mixed-precision">Mixed Precision Training</h2>
             <p>
-              All GPUs on SOLAR support mixed precision (FP16/BF16) training, which can significantly speed
-              up training and reduce memory usage:
+              Use PyTorch's modern <code>torch.amp</code> API (replaces the deprecated <code>torch.cuda.amp</code>):
             </p>
             <div class="code-block">
-              <span class="code-label">PyTorch automatic mixed precision</span>
-              <pre>from torch.cuda.amp import autocast, GradScaler
+              <span class="code-label">PyTorch BF16 mixed precision (Ampere / Ada / Blackwell &mdash; no GradScaler needed)</span>
+              <pre>import torch
 
-scaler = GradScaler()
 for data, target in dataloader:
-    with autocast():
+    optimizer.zero_grad()
+    with torch.amp.autocast("cuda", dtype=torch.bfloat16):
+        output = model(data)
+        loss = criterion(output, target)
+    loss.backward()
+    optimizer.step()</pre>
+            </div>
+            <div class="code-block">
+              <span class="code-label">PyTorch FP16 mixed precision (for Turing GPUs: 2080 Ti, Quadro RTX 6000)</span>
+              <pre>import torch
+
+scaler = torch.amp.GradScaler("cuda")
+for data, target in dataloader:
+    optimizer.zero_grad()
+    with torch.amp.autocast("cuda", dtype=torch.float16):
         output = model(data)
         loss = criterion(output, target)
     scaler.scale(loss).backward()
     scaler.step(optimizer)
     scaler.update()</pre>
             </div>
-            <div class="callout callout-success">
-              <span class="material-symbols-outlined">tips_and_updates</span>
-              <div>
-                All Ampere and newer GPUs (A5000, A40, A6000, A100, L40S) support <strong>BF16</strong>
-                natively, which avoids the need for loss scaling. Use <code>torch.bfloat16</code>
-                on these GPUs for simpler mixed precision training. Turing GPUs (2080 Ti, RTX 6000)
-                only support FP16 mixed precision and require a <code>GradScaler</code>.
-              </div>
-            </div>
           </section>
 
           <section class="doc-section">
             <h2 id="troubleshooting">Troubleshooting</h2>
             <ul>
-              <li><strong><code>CUDA error: no kernel image available</code></strong> &mdash; your PyTorch was compiled for a different compute capability. Reinstall with the correct CUDA version.</li>
-              <li><strong><code>nvidia-smi</code> shows no GPUs</strong> &mdash; you're on the head node or don't have a Slurm GPU allocation. Request GPUs with <code>--gres=gpu:1</code>.</li>
-              <li><strong><code>torch.cuda.is_available()</code> returns False</strong> &mdash; either no GPU allocation, or PyTorch was installed without CUDA support. Reinstall with <code>pytorch-cuda=12.1</code>.</li>
-              <li><strong>CUDA out of memory</strong> &mdash; reduce batch size, enable gradient checkpointing, or use mixed precision. Check actual VRAM with <code>nvidia-smi</code>.</li>
+              <li><strong><code>CUDA error: no kernel image is available for execution on the device</code></strong> &mdash; your PyTorch build doesn't include kernels for the GPU architecture (common on Blackwell SM 12.0 nodes with CUDA &lt; 12.8). Install PyTorch with <code>cu128</code>.</li>
+              <li><strong><code>nvidia-smi</code> shows no GPUs</strong> &mdash; you're on the head node or your Slurm job didn't request GPUs (cgroups hide unallocated GPUs). Request GPUs with <code>--gres=gpu:1</code>.</li>
+              <li><strong><code>nvcc: command not found</code></strong> &mdash; load a CUDA toolkit module first: <code>module load LIB/CUDA/12.8</code>.</li>
+              <li><strong>CUDA out of memory</strong> &mdash; reduce batch size, enable gradient checkpointing, use BF16/FP16 mixed precision, or request a higher-VRAM GPU (48 GB L40S/A40, 80 GB A100, or 96 GB Blackwell).</li>
             </ul>
           </section>
 
           <footer class="page-footer">
             <span>SOLAR Cluster Documentation &mdash; SFU CS</span>
             <div class="prev-next">
-              <a href="./storage-software.html"><span class="material-symbols-outlined">arrow_back</span> Storage & Software</a>
+              <a href="./storage-software.html"><span class="material-symbols-outlined">arrow_back</span> Storage &amp; Software</a>
               <a href="./jupyter.html">Next: Jupyter Notebooks <span class="material-symbols-outlined">arrow_forward</span></a>
             </div>
           </footer>

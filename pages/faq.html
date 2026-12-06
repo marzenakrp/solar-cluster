@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>FAQ & Troubleshooting | SOLAR Cluster Docs</title>
+    <title>FAQ &amp; Troubleshooting | SOLAR Cluster Docs</title>
     <link rel="stylesheet" href="../styles.css" />
   </head>
   <body data-page="faq">
@@ -62,8 +62,8 @@
         <div class="sidebar-section">
           <div class="sidebar-heading">Environment</div>
           <ul class="sidebar-links">
-            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
-            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage &amp; Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA &amp; Drivers</a></li>
           </ul>
         </div>
         <div class="sidebar-section">
@@ -71,7 +71,7 @@
           <ul class="sidebar-links">
             <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
             <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
-            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux &amp; Screen</a></li>
             <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
           </ul>
         </div>
@@ -96,12 +96,12 @@
       <main class="content">
         <div class="content-inner">
           <nav class="breadcrumbs">
-            <a href="../index.html">Home</a> <span class="sep">›</span> FAQ & Troubleshooting
+            <a href="../index.html">Home</a> <span class="sep">&rsaquo;</span> FAQ &amp; Troubleshooting
           </nav>
 
-          <h1 class="page-title">FAQ & Troubleshooting</h1>
+          <h1 class="page-title">FAQ &amp; Troubleshooting</h1>
           <p class="page-subtitle">
-            Answers to common questions and solutions to issues users frequently encounter.
+            Answers to common questions and solutions to issues users frequently encounter on SOLAR.
           </p>
 
           <section class="doc-section">
@@ -126,8 +126,10 @@
               </button>
               <div class="faq-answer"><div class="faq-answer-inner">
                 <p>
-                  Only if you have an active Slurm allocation on that node. First request resources with
-                  <code>salloc</code>, then SSH to the allocated node. The session ends when your allocation expires.
+                  Only if you hold an active Slurm allocation on that node. Note that <code>salloc</code> automatically
+                  drops you into a shell on the allocated compute node; you can also open extra SSH sessions via
+                  <code>ssh -p24 &lt;node&gt;</code> while your job is running. The session ends automatically when
+                  your allocation expires.
                 </p>
               </div></div>
             </div>
@@ -139,8 +141,11 @@
               </button>
               <div class="faq-answer"><div class="faq-answer-inner">
                 <p>
-                  The maximum wall time is <strong>7 days</strong> (long partition). Interactive jobs are limited
-                  to 8 hours. Shorter jobs receive higher scheduling priority.
+                  The maximum wall time is <strong>7 days</strong> (<code>&lt;lab&gt;-long</code> or
+                  <code>cs-gpu-research</code>). Shorter tiers are <strong>3 days</strong> (<code>&lt;lab&gt;-short</code>)
+                  and <strong>8 hours</strong> (<code>*-debug</code>). Interactive jobs are limited to
+                  <code>*-debug</code> partitions (8 hours). Always pass <code>--time</code> in <code>sbatch</code>
+                  scripts &mdash; omitting it auto-routes your job to <code>*-debug</code> with an 8-hour limit.
                 </p>
               </div></div>
             </div>
@@ -152,9 +157,11 @@
               </button>
               <div class="faq-answer"><div class="faq-answer-inner">
                 <p>
-                  Check <code>/project/datasets</code> first &mdash; many common datasets are already there.
-                  If not, download to <code>/project/&lt;lab_name&gt;/</code> and ask an admin to move it to the
-                  shared location. <strong>Never</strong> download large datasets to your home directory.
+                  Check <code>/datasets</code> (<code>external/</code>, <code>internal/</code>, <code>released/</code>)
+                  and <code>/project/datasets</code> first. If not present, download to
+                  <code>/project/&lt;lab_name&gt;/</code>. For fast training I/O, stage active datasets to
+                  <code>/localscratch/$USER</code> (automatically exported as <code>$SLURM_TMPDIR</code>) on the
+                  compute node, and clean up afterward. <strong>Never</strong> store large datasets in <code>/home</code>.
                 </p>
               </div></div>
             </div>
@@ -165,30 +172,27 @@
                 <span class="material-symbols-outlined">expand_more</span>
               </button>
               <div class="faq-answer"><div class="faq-answer-inner">
-                <p>Use these commands to inspect cluster status:</p>
-                <div class="code-block"><pre>sinfo -o "%N %G"          # Nodes and GPU types
-squeue -o "%u %a %N %b %t" # Active jobs</pre></div>
+                <p>Use these commands (or check <a href="./monitoring.html">Grafana</a>):</p>
+                <div class="code-block"><pre>sinfo -N -o "%14N %10t %6c %8m %G"   # Nodes, state, CPUs, RAM, exact GRES
+squeue -o "%u %a %N %b %t"           # Active jobs</pre></div>
               </div></div>
             </div>
 
             <div class="faq-item">
               <button class="faq-question">
-                How do I transfer data between SOLAR and Cedar or FIR?
+                How do I transfer data between SOLAR and DRAC (Fir)?
                 <span class="material-symbols-outlined">expand_more</span>
               </button>
               <div class="faq-answer"><div class="faq-answer-inner">
                 <p>
-                  <a href="https://docs.alliancecan.ca/wiki/Cedar" target="_blank" rel="noreferrer">Cedar</a> and
-                  <a href="https://docs.alliancecan.ca/wiki/FIR" target="_blank" rel="noreferrer">FIR</a> are
-                  national HPC clusters operated by the
-                  <a href="https://alliancecan.ca/" target="_blank" rel="noreferrer">Digital Research Alliance of Canada</a>
-                  (DRAC, formerly Compute Canada). Use <code>rsync</code> from the SOLAR head node:
+                  <a href="https://docs.alliancecan.ca/wiki/Fir" target="_blank" rel="noreferrer">Fir</a> is the
+                  national DRAC (formerly Compute Canada) cluster hosted at SFU that replaced Cedar. Use
+                  <code>rsync</code> from the SOLAR head node:
                 </p>
-                <div class="code-block"><pre>rsync -azh --info=progress2 &lt;user&gt;@cedar.computecanada.ca:/scratch/&lt;user&gt;/data/ /project/&lt;lab&gt;/data/</pre></div>
+                <div class="code-block"><pre>rsync -azh --info=progress2 &lt;user&gt;@fir.alliancecan.ca:/scratch/&lt;user&gt;/data/ /project/&lt;lab&gt;/data/</pre></div>
                 <p>
-                  For very large transfers, use <a href="https://docs.alliancecan.ca/wiki/Globus" target="_blank" rel="noreferrer">Globus</a>,
-                  which handles retries and parallelism automatically. See the
-                  <a href="./storage-software.html#transfer">Storage &amp; Software</a> page for full details.
+                  For very large transfers, use <a href="https://docs.alliancecan.ca/wiki/Globus" target="_blank" rel="noreferrer">Globus</a>.
+                  See the <a href="./storage-software.html#transfer">Storage &amp; Software</a> page for details.
                 </p>
               </div></div>
             </div>
@@ -200,18 +204,9 @@ squeue -o "%u %a %N %b %t" # Active jobs</pre></div>
               </button>
               <div class="faq-answer"><div class="faq-answer-inner">
                 <p>
-                  <code>rsync</code> is a file synchronization tool that only transfers the
-                  <em>differences</em> between source and destination. Unlike <code>scp</code> (secure copy),
-                  which always copies entire files, rsync is:
-                </p>
-                <ul>
-                  <li><strong>Faster</strong> for repeated transfers (skips unchanged files).</li>
-                  <li><strong>Resumable</strong> if interrupted (just re-run the same command).</li>
-                  <li><strong>Lighter</strong> on server load and network bandwidth.</li>
-                </ul>
-                <p>
-                  Common flags: <code>-a</code> (archive mode), <code>-z</code> (compress), <code>-h</code> (human-readable sizes).
-                  See the <a href="./storage-software.html#transfer">File Transfers guide</a> for examples and flag reference.
+                  <code>rsync</code> only transfers the <em>differences</em> between source and destination, making it
+                  faster for repeated syncs, resumable if interrupted, and lighter on server I/O than <code>scp</code>.
+                  Remember to include <code>-e "ssh -p24"</code> when transferring to/from <code>solar.cs.sfu.ca</code>.
                 </p>
               </div></div>
             </div>
@@ -222,15 +217,61 @@ squeue -o "%u %a %N %b %t" # Active jobs</pre></div>
 
             <div class="faq-item">
               <button class="faq-question">
-                I get "out of memory" errors with srun even though I requested enough memory
+                My job fails with "Invalid generic resource (gres) specification" or stays pending forever
+                <span class="material-symbols-outlined">expand_more</span>
+              </button>
+              <div class="faq-answer"><div class="faq-answer-inner">
+                <p>Two common causes:</p>
+                <ul>
+                  <li><strong>Wrong GRES GPU name:</strong> Slurm requires exact names such as <code>2080_ti</code> (not <code>2080ti</code>), <code>rtx_a5000</code> (not <code>a5000</code>), <code>quadro_rtx_6000</code> (not <code>rtx_6000</code>), <code>titan_x</code>, <code>rtx_6000_ada</code>, <code>rtx_pro_6000_blackwell_max-q</code>, or <code>rtx_pro_6000_blackwell_se</code>. Check live names with <code>sinfo -N -o "%14N %G"</code>.</li>
+                  <li><strong>Lab partition doesn't have that GPU type:</strong> If you omit <code>-p</code>, Slurm routes you to your own lab's partition. If your lab doesn't own the GPU model you requested (e.g., an A100 or L40S), add <code>-p cs-gpu-research</code> (batch) or <code>-p cs-gpu-research-debug</code> (interactive).</li>
+                </ul>
+              </div></div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-question">
+                Why did salloc fail with "Interactive jobs only support '*-debug' partitions"?
                 <span class="material-symbols-outlined">expand_more</span>
               </button>
               <div class="faq-answer"><div class="faq-answer-inner">
                 <p>
-                  This issue was resolved in August 2024. If you still encounter it,
-                  <strong>always specify <code>--mem</code> explicitly</strong> in your Slurm commands.
-                  Slurm enforces limits and will kill your job if you exceed the requested amount.
+                  SOLAR's <code>job_submit.lua</code> policy restricts interactive allocations (<code>salloc</code> /
+                  <code>srun</code>) to <code>*-debug</code> partitions (max 8 hours). Omit <code>-p</code> to use
+                  your lab's debug partition, or pass <code>-p cs-gpu-research-debug</code> to use any lab's nodes.
+                  For jobs longer than 8 hours, submit a batch script with <code>sbatch</code>.
                 </p>
+              </div></div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-question">
+                My job died with Out of Memory (OOM) &mdash; how do I check how much RAM it used?
+                <span class="material-symbols-outlined">expand_more</span>
+              </button>
+              <div class="faq-answer"><div class="faq-answer-inner">
+                <p>
+                  Slurm strictly enforces CPU memory limits via Linux cgroups (<code>ConstrainRAMSpace=yes</code>).
+                  Inspect your job's state and peak memory usage with <code>sacct</code>:
+                </p>
+                <div class="code-block"><pre>sacct -j &lt;job_id&gt; --format=JobID,JobName,State,ExitCode,ReqMem,MaxRSS</pre></div>
+                <p>If <code>State</code> is <code>OUT_OF_MEMORY</code>, increase <code>--mem</code> and resubmit.</p>
+              </div></div>
+            </div>
+
+            <div class="faq-item">
+              <button class="faq-question">
+                My job was terminated unexpectedly
+                <span class="material-symbols-outlined">expand_more</span>
+              </button>
+              <div class="faq-answer"><div class="faq-answer-inner">
+                <p>Run <code>sacct -j &lt;job_id&gt; --format=JobID,Partition,State,ExitCode,Elapsed,MaxRSS</code> to see why:</p>
+                <ul>
+                  <li><strong><code>PREEMPTED</code> / <code>CANCELLED</code>:</strong> You ran on a shared partition (<code>cs-gpu-research</code>) and the owning lab needed its node (<code>GraceTime=0</code>). Add <code>#SBATCH --requeue</code> and save checkpoints periodically so your job resumes automatically.</li>
+                  <li><strong><code>TIMEOUT</code>:</strong> The job hit its <code>--time</code> limit (remember omitting <code>--time</code> caps batch jobs at 8 hours in <code>*-debug</code>).</li>
+                  <li><strong><code>OUT_OF_MEMORY</code>:</strong> Exceeded requested <code>--mem</code>.</li>
+                  <li><strong>Low utilization:</strong> Jobs with persistently low GPU utilization may be terminated by admins.</li>
+                </ul>
               </div></div>
             </div>
 
@@ -241,8 +282,8 @@ squeue -o "%u %a %N %b %t" # Active jobs</pre></div>
               </button>
               <div class="faq-answer"><div class="faq-answer-inner">
                 <p>
-                  This can happen when cancelling jobs. If the job remains in CG state for more than a few minutes,
-                  try logging out of the head node and logging back in. If it persists, contact an admin.
+                  Slurm waits up to <code>UnkillableStepTimeout=120</code> seconds for processes or GPU memory to clean up.
+                  Wait 2&ndash;3 minutes; if a job stays stuck in <code>CG</code>, contact an admin in <code>#solar-users</code>.
                 </p>
               </div></div>
             </div>
@@ -254,27 +295,10 @@ squeue -o "%u %a %N %b %t" # Active jobs</pre></div>
               </button>
               <div class="faq-answer"><div class="faq-answer-inner">
                 <p>
-                  NFS has a limit of 16 groups per user. If you're a member of more than 16 groups, run:
+                  NFS has a limit of 16 groups per user. If you belong to more than 16 groups, run:
                 </p>
                 <div class="code-block"><pre>newgrp &lt;group_name&gt;</pre></div>
                 <p>This refreshes your active group membership for the current session.</p>
-              </div></div>
-            </div>
-
-            <div class="faq-item">
-              <button class="faq-question">
-                My job was terminated unexpectedly
-                <span class="material-symbols-outlined">expand_more</span>
-              </button>
-              <div class="faq-answer"><div class="faq-answer-inner">
-                <p>Common reasons:</p>
-                <ul>
-                  <li><strong>Preemption:</strong> a higher-priority job from the node owner's lab needed the resources.</li>
-                  <li><strong>Time limit:</strong> the job exceeded its requested wall time.</li>
-                  <li><strong>Memory limit:</strong> the job used more memory than requested.</li>
-                  <li><strong>Low utilization:</strong> jobs with very low GPU utilization for extended periods may be terminated by admins.</li>
-                  <li><strong>No user assignment:</strong> if you used <code>nohup</code> instead of <code>sbatch</code>, the job has no owner and may be killed.</li>
-                </ul>
               </div></div>
             </div>
 
@@ -288,9 +312,9 @@ squeue -o "%u %a %N %b %t" # Active jobs</pre></div>
                 <ul>
                   <li><code>[CS GPU cluster]</code> in the subject line</li>
                   <li>CC <code>cs-gpu-admin@sfu.ca</code></li>
-                  <li>Include: what you did, what you expected, what you observed</li>
+                  <li>Include: what you did, what you expected, and what you observed</li>
                 </ul>
-                <p>For less urgent questions, post in <code>#solar-users</code> on Slack.</p>
+                <p>For general questions, post in <code>#solar-users</code> on Slack.</p>
               </div></div>
             </div>
           </section>
@@ -299,11 +323,11 @@ squeue -o "%u %a %N %b %t" # Active jobs</pre></div>
             <h2 id="best-practices">Best Practices Checklist</h2>
             <ul>
               <li>Always use <code>sbatch</code> for experiments; reserve <code>salloc</code> for debugging.</li>
-              <li>Request only the resources you need &mdash; don't over-allocate GPUs or memory.</li>
-              <li>Use <code>/localscratch</code> for I/O-heavy workloads, then clean up.</li>
-              <li>Push code to Git and keep copies of important results outside the cluster.</li>
-              <li>Specify <code>--mem</code> and <code>--time</code> in every job submission.</li>
-              <li>Use <code>rsync</code> for file transfers instead of <code>scp</code>.</li>
+              <li>Specify both <code>--mem</code> and <code>--time</code> in every job submission.</li>
+              <li>Add <code>#SBATCH --requeue</code> and save checkpoints when running on <code>cs-gpu-research</code>.</li>
+              <li>Stage I/O-heavy datasets to <code>$SLURM_TMPDIR</code> (<code>/localscratch/$USER</code>), then clean up.</li>
+              <li>Push code to Git and keep copies of important results outside the cluster (there are no backups).</li>
+              <li>Use <code>rsync -azh -e "ssh -p24"</code> for file transfers instead of <code>scp</code>.</li>
               <li>Monitor your GPU utilization and avoid letting GPUs sit idle.</li>
             </ul>
           </section>

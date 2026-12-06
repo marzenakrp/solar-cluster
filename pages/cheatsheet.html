@@ -62,8 +62,8 @@
         <div class="sidebar-section">
           <div class="sidebar-heading">Environment</div>
           <ul class="sidebar-links">
-            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage & Software</a></li>
-            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA & Drivers</a></li>
+            <li><a data-nav="storage" href="./storage-software.html"><span class="material-symbols-outlined">folder</span> Storage &amp; Software</a></li>
+            <li><a data-nav="cuda" href="./cuda.html"><span class="material-symbols-outlined">memory</span> CUDA &amp; Drivers</a></li>
           </ul>
         </div>
         <div class="sidebar-section">
@@ -71,7 +71,7 @@
           <ul class="sidebar-links">
             <li><a data-nav="jupyter" href="./jupyter.html"><span class="material-symbols-outlined">dashboard</span> Jupyter Notebooks</a></li>
             <li><a data-nav="vscode" href="./vscode.html"><span class="material-symbols-outlined">code</span> VSCode Remote</a></li>
-            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux & Screen</a></li>
+            <li><a data-nav="tmux" href="./tmux.html"><span class="material-symbols-outlined">terminal</span> tmux &amp; Screen</a></li>
             <li><a data-nav="cheatsheet" href="./cheatsheet.html"><span class="material-symbols-outlined">description</span> Quick Reference</a></li>
           </ul>
         </div>
@@ -96,41 +96,41 @@
       <main class="content">
         <div class="content-inner">
           <nav class="breadcrumbs">
-            <a href="../index.html">Home</a> <span class="sep">›</span> <a href="./jupyter.html">Guides</a> <span class="sep">›</span> Quick Reference
+            <a href="../index.html">Home</a> <span class="sep">&rsaquo;</span> <a href="./jupyter.html">Guides</a> <span class="sep">&rsaquo;</span> Quick Reference
           </nav>
 
           <h1 class="page-title">Quick Reference</h1>
           <p class="page-subtitle">
-            A single-page cheat sheet of the most common commands for daily use on SOLAR.
-            Bookmark this page for quick access.
+            A single-page cheat sheet of the most common commands, exact GPU GRES names, partitions, and paths on SOLAR.
           </p>
 
           <section class="doc-section">
             <h2 id="connect">Connection</h2>
             <div class="code-block">
-              <pre># SSH to head node
+              <pre># SSH to head node (cs-star2)
 ssh -p24 &lt;id&gt;@solar.cs.sfu.ca
 
-# SSH to allocated compute node (from head node)
-ssh cs-venus-08 -p24</pre>
+# Extra SSH session to your allocated compute node (from head node)
+ssh -p24 cs-venus-08</pre>
             </div>
           </section>
 
           <section class="doc-section">
             <h2 id="slurm-commands">Slurm Commands</h2>
             <div class="table-wrap">
-              <table style="min-width:550px">
+              <table style="min-width:580px">
                 <thead><tr><th>Command</th><th>Purpose</th></tr></thead>
                 <tbody>
-                  <tr><td><code>squeue -o "%u %a %N %b %t"</code></td><td>View running jobs</td></tr>
+                  <tr><td><code>squeue -o "%u %a %N %b %t"</code></td><td>View active jobs</td></tr>
                   <tr><td><code>squeue -u $USER</code></td><td>View your jobs only</td></tr>
-                  <tr><td><code>sinfo -o "%N %G"</code></td><td>List nodes and GPU types</td></tr>
+                  <tr><td><code>sinfo -N -o "%14N %10t %6c %8m %G"</code></td><td>List nodes, state, CPUs, RAM, exact GRES</td></tr>
+                  <tr><td><code>sinfo -o "%24P %10l %6a %N"</code></td><td>List partitions and time limits</td></tr>
                   <tr><td><code>scontrol show node &lt;node&gt;</code></td><td>Detailed node info</td></tr>
-                  <tr><td><code>salloc --gres=gpu:1 --cpus-per-task=4 --mem=16G</code></td><td>Interactive job (any GPU)</td></tr>
-                  <tr><td><code>salloc --gres=gpu:a40:2 --mem=32G -w cs-venus-07</code></td><td>Interactive job (specific GPU &amp; node)</td></tr>
+                  <tr><td><code>sacct -j &lt;job_id&gt; --format=JobID,State,ExitCode,Elapsed,MaxRSS</code></td><td>Check finished/failed job memory &amp; exit code</td></tr>
+                  <tr><td><code>salloc --gres=gpu:1 --cpus-per-task=4 --mem=16G --time=0-02:00</code></td><td>Interactive job on your lab's nodes (max 8h)</td></tr>
+                  <tr><td><code>salloc -p cs-gpu-research-debug --gres=gpu:l40s:1 --mem=32G --time=0-02:00</code></td><td>Interactive job on any lab's idle L40S</td></tr>
                   <tr><td><code>sbatch script.sh</code></td><td>Submit batch job</td></tr>
-                  <tr><td><code>scancel &lt;job_id&gt;</code></td><td>Cancel a job</td></tr>
-                  <tr><td><code>scancel -u $USER</code></td><td>Cancel all your jobs</td></tr>
+                  <tr><td><code>scancel &lt;job_id&gt;</code> / <code>scancel -u $USER</code></td><td>Cancel one / all of your jobs</td></tr>
                 </tbody>
               </table>
             </div>
@@ -139,16 +139,19 @@ ssh cs-venus-08 -p24</pre>
           <section class="doc-section">
             <h2 id="sbatch-template">sbatch Templates</h2>
             <div class="code-block">
-              <span class="code-label">Single GPU job (no srun needed)</span>
+              <span class="code-label">Single GPU job (always specify --time and --mem)</span>
               <pre>#!/bin/bash
 #SBATCH -J job_name
 #SBATCH --gres=gpu:1
 #SBATCH --cpus-per-task=4
-#SBATCH --mem=16G
-#SBATCH --time=0-08:00
+#SBATCH --mem=32G
+#SBATCH --time=1-00:00:00
 #SBATCH --output=%N-%j.out
 #SBATCH --mail-type=END,FAIL
 #SBATCH --mail-user=you@sfu.ca
+# Optional: run on any lab's idle nodes (preemptible):
+##SBATCH -p cs-gpu-research
+##SBATCH --requeue
 
 source ~/miniconda3/etc/profile.d/conda.sh
 conda activate my_env
@@ -156,13 +159,13 @@ conda activate my_env
 python train.py</pre>
             </div>
             <div class="code-block">
-              <span class="code-label">Multi-GPU job (launch depends on your code)</span>
+              <span class="code-label">Multi-GPU job (single node)</span>
               <pre>#!/bin/bash
 #SBATCH -J multi_gpu
 #SBATCH --gres=gpu:4
 #SBATCH --cpus-per-task=16
 #SBATCH --mem=128G
-#SBATCH --time=0-08:00
+#SBATCH --time=1-00:00:00
 #SBATCH --output=%N-%j.out
 
 source ~/miniconda3/etc/profile.d/conda.sh
@@ -172,23 +175,27 @@ conda activate my_env
 python run.py --tensor-parallel-size 4
 
 # If using PyTorch DDP:
-torchrun --nproc_per_node=4 train_ddp.py</pre>
+torchrun --standalone --nproc_per_node=4 train_ddp.py</pre>
             </div>
           </section>
 
           <section class="doc-section">
-            <h2 id="gpu-types">GPU Types</h2>
+            <h2 id="gpu-types">GPU Types (Exact Slurm GRES Names)</h2>
             <div class="table-wrap">
-              <table style="min-width:550px">
-                <thead><tr><th>Slurm Name</th><th>VRAM</th><th>Precisions</th><th>Nodes</th></tr></thead>
+              <table style="min-width:600px">
+                <thead><tr><th>Slurm GRES Name</th><th>VRAM</th><th>Precisions</th><th>Nodes</th></tr></thead>
                 <tbody>
-                  <tr><td><code>a100</code></td><td>80 GB</td><td>FP64, FP32, TF32, BF16, FP16, INT8</td><td>venus-08</td></tr>
-                  <tr><td><code>a40</code></td><td>48 GB</td><td>FP32, TF32, BF16, FP16, INT8</td><td>venus-07, 09&ndash;11, 13&ndash;14</td></tr>
-                  <tr><td><code>l40s</code></td><td>48 GB</td><td>FP32, TF32, BF16, FP16, FP8, INT8</td><td>venus-15&ndash;18</td></tr>
-                  <tr><td><code>a6000</code></td><td>48 GB</td><td>FP32, TF32, BF16, FP16, INT8</td><td>venus-12</td></tr>
-                  <tr><td><code>a5000</code></td><td>24 GB</td><td>FP32, TF32, BF16, FP16, INT8</td><td>venus-05&ndash;06</td></tr>
-                  <tr><td><code>rtx_6000</code></td><td>24 GB</td><td>FP32, FP16, INT8</td><td>venus-01</td></tr>
-                  <tr><td><code>2080ti</code></td><td>11 GB</td><td>FP32, FP16, INT8</td><td>venus-02&ndash;03</td></tr>
+                  <tr><td><code>rtx_pro_6000_blackwell_se</code></td><td>96 GB</td><td>FP32, TF32, BF16, FP16, FP8, FP4, INT8</td><td>cs-venus-19, 21</td></tr>
+                  <tr><td><code>rtx_pro_6000_blackwell_max-q</code></td><td>96 GB</td><td>FP32, TF32, BF16, FP16, FP8, FP4, INT8</td><td>cs-venus-05</td></tr>
+                  <tr><td><code>a100</code></td><td>80 GB</td><td>FP64, FP32, TF32, BF16, FP16, INT8, INT4</td><td>cs-venus-08</td></tr>
+                  <tr><td><code>l40s</code></td><td>48 GB</td><td>FP32, TF32, BF16, FP16, FP8, INT8</td><td>cs-venus-15&ndash;18, 20</td></tr>
+                  <tr><td><code>a40</code></td><td>48 GB</td><td>FP32, TF32, BF16, FP16, INT8</td><td>cs-venus-07, 09, 13, 14</td></tr>
+                  <tr><td><code>rtx_6000_ada</code></td><td>48 GB</td><td>FP32, TF32, BF16, FP16, FP8, INT8</td><td>cs-bd-01</td></tr>
+                  <tr><td><code>a6000</code></td><td>48 GB</td><td>FP32, TF32, BF16, FP16, INT8</td><td>cs-venus-12</td></tr>
+                  <tr><td><code>rtx_a5000</code></td><td>24 GB</td><td>FP32, TF32, BF16, FP16, INT8</td><td>cs-venus-06</td></tr>
+                  <tr><td><code>quadro_rtx_6000</code></td><td>24 GB</td><td>FP32, FP16, INT8</td><td>cs-venus-01</td></tr>
+                  <tr><td><code>titan_x</code></td><td>12 GB</td><td>FP32, INT8</td><td>cs-gpu1</td></tr>
+                  <tr><td><code>2080_ti</code></td><td>11 GB</td><td>FP32, FP16, INT8</td><td>cs-gpu3, cs-venus-02, 03</td></tr>
                 </tbody>
               </table>
             </div>
@@ -197,13 +204,13 @@ torchrun --nproc_per_node=4 train_ddp.py</pre>
           <section class="doc-section">
             <h2 id="storage-paths">Storage Paths</h2>
             <div class="table-wrap">
-              <table style="min-width:500px">
+              <table style="min-width:520px">
                 <thead><tr><th>Path</th><th>Use For</th><th>Scope</th></tr></thead>
                 <tbody>
-                  <tr><td><code>/home/&lt;user&gt;</code></td><td>Code, configs</td><td>Per-node, 30 GB</td></tr>
-                  <tr><td><code>/project/&lt;lab&gt;</code></td><td>Shared lab data</td><td>Cluster-wide (NFS)</td></tr>
-                  <tr><td><code>/project/datasets</code></td><td>Common datasets</td><td>Cluster-wide, read-only</td></tr>
-                  <tr><td><code>/localscratch/&lt;user&gt;</code></td><td>Fast scratch</td><td>Node-local SSD</td></tr>
+                  <tr><td><code>/home/$USER</code></td><td>Code, configs, envs</td><td>Cluster-wide (BeeGFS, 30 TB)</td></tr>
+                  <tr><td><code>/project/&lt;lab&gt;</code></td><td>Shared lab data &amp; checkpoints</td><td>Cluster-wide (NFS4, 100 TB)</td></tr>
+                  <tr><td><code>/datasets</code></td><td>Shared datasets (<code>external/</code>, <code>internal/</code>, <code>released/</code>)</td><td>Cluster-wide (NFS4, 100 TB)</td></tr>
+                  <tr><td><code>/localscratch/$USER</code> (<code>$SLURM_TMPDIR</code>)</td><td>Fast active I/O &amp; caches</td><td>Node-local SSD (compute nodes only)</td></tr>
                 </tbody>
               </table>
             </div>
@@ -211,36 +218,34 @@ torchrun --nproc_per_node=4 train_ddp.py</pre>
 
           <section class="doc-section">
             <h2 id="file-transfer">File Transfer</h2>
-            <p><a href="./storage-software.html#transfer"><code>rsync</code></a> &mdash; syncs files efficiently; only sends differences. Flags: <code>-a</code> (archive), <code>-z</code> (compress), <code>-h</code> (human-readable).</p>
+            <p><a href="./storage-software.html#transfer"><code>rsync</code></a> syncs only differences. Include <code>-e "ssh -p24"</code> for SOLAR's SSH port:</p>
             <div class="code-block">
               <pre># Upload to SOLAR
-rsync -azh --info=progress2 ./data/ &lt;id&gt;@solar.cs.sfu.ca:/project/&lt;lab&gt;/data/
+rsync -azh --info=progress2 -e "ssh -p24" ./data/ &lt;id&gt;@solar.cs.sfu.ca:/project/&lt;lab&gt;/data/
 
 # Download from SOLAR
-rsync -azh --info=progress2 &lt;id&gt;@solar.cs.sfu.ca:/project/&lt;lab&gt;/results/ ./results/
+rsync -azh --info=progress2 -e "ssh -p24" &lt;id&gt;@solar.cs.sfu.ca:/project/&lt;lab&gt;/results/ ./results/
 
-# Transfer from Cedar/FIR to SOLAR (run on SOLAR head node)
-rsync -azh --info=progress2 &lt;user&gt;@cedar.computecanada.ca:/scratch/&lt;user&gt;/data/ /project/&lt;lab&gt;/data/</pre>
+# Transfer from DRAC Fir to SOLAR (run on SOLAR)
+rsync -azh --info=progress2 &lt;user&gt;@fir.alliancecan.ca:/scratch/&lt;user&gt;/data/ /project/&lt;lab&gt;/data/</pre>
             </div>
-            <p>For very large transfers between DRAC clusters and SOLAR, use <a href="https://docs.alliancecan.ca/wiki/Globus" target="_blank" rel="noreferrer">Globus</a>.</p>
+            <p>For very large transfers with DRAC clusters, use <a href="https://docs.alliancecan.ca/wiki/Globus" target="_blank" rel="noreferrer">Globus</a>.</p>
           </section>
 
           <section class="doc-section">
-            <h2 id="environment">Environment Setup</h2>
+            <h2 id="environment">Environment &amp; Modules</h2>
             <div class="code-block">
-              <pre># Install miniconda (first time only)
-wget https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh
-bash Miniconda3-latest-Linux-x86_64.sh
+              <pre># Browse &amp; load CVMFS RCG modules (CUDA 11.8–13.0, cuDNN, etc.)
+module avail
+module load LIB/CUDA/12.8
 
-# Create and activate environment
-conda create -n my_env python=3.10
+# Create conda env &amp; install PyTorch with CUDA 12.8 (Turing through Blackwell)
+conda create -n my_env python=3.12 -y
 conda activate my_env
-
-# Install PyTorch with CUDA
-conda install pytorch torchvision pytorch-cuda=12.1 -c pytorch -c nvidia
+pip install torch torchvision torchaudio --index-url https://download.pytorch.org/whl/cu128
 
 # Verify GPU access (inside a Slurm allocation)
-python -c 'import torch; print(torch.cuda.is_available())'</pre>
+python -c 'import torch; print(torch.cuda.is_available(), torch.cuda.get_device_name(0))'</pre>
             </div>
           </section>
 
@@ -260,12 +265,15 @@ tmux ls               # List sessions
           <section class="doc-section">
             <h2 id="partitions">Partitions</h2>
             <div class="table-wrap">
-              <table style="min-width:350px">
-                <thead><tr><th>Partition</th><th>Max Time</th><th>Priority</th></tr></thead>
+              <table style="min-width:480px">
+                <thead><tr><th>Partition</th><th>Max Time</th><th>Priority Tier</th><th>Preemptible?</th></tr></thead>
                 <tbody>
-                  <tr><td>interactive</td><td>8 hours</td><td>Highest</td></tr>
-                  <tr><td>short</td><td>3 days</td><td>Medium</td></tr>
-                  <tr><td>long</td><td>7 days</td><td>Lower</td></tr>
+                  <tr><td><code>&lt;lab&gt;-debug</code></td><td>8 hours</td><td>100 (own lab nodes)</td><td>No</td></tr>
+                  <tr><td><code>&lt;lab&gt;-short</code></td><td>3 days</td><td>90 (own lab nodes)</td><td>No</td></tr>
+                  <tr><td><code>&lt;lab&gt;-long</code></td><td>7 days</td><td>80 (own lab nodes)</td><td>No</td></tr>
+                  <tr><td><code>cs-gpu-research-debug</code></td><td>8 hours</td><td>50 (all nodes)</td><td>Yes</td></tr>
+                  <tr><td><code>cs-gpu-research</code></td><td>7 days</td><td>50 (all nodes)</td><td>Yes</td></tr>
+                  <tr><td><code>default-debug</code></td><td>8 hours</td><td>5 (all nodes)</td><td>Yes</td></tr>
                 </tbody>
               </table>
             </div>
@@ -276,6 +284,7 @@ tmux ls               # List sessions
             <ul>
               <li>Slack: <code>#solar-users</code> on SFU VCR workspace</li>
               <li>Email: <code>helpdesk@cs.sfu.ca</code> (subject: <code>[CS GPU cluster]</code>, CC: <code>cs-gpu-admin@sfu.ca</code>)</li>
+              <li>Grafana: <a href="https://grafana.cs.sfu.ca/" target="_blank" rel="noreferrer">https://grafana.cs.sfu.ca/</a> (SFU network / VPN)</li>
               <li>Slurm docs: <a href="https://slurm.schedmd.com/overview.html" target="_blank" rel="noreferrer">slurm.schedmd.com</a></li>
             </ul>
           </section>
@@ -283,7 +292,7 @@ tmux ls               # List sessions
           <footer class="page-footer">
             <span>SOLAR Cluster Documentation &mdash; SFU CS</span>
             <div class="prev-next">
-              <a href="./tmux.html"><span class="material-symbols-outlined">arrow_back</span> tmux & Screen</a>
+              <a href="./tmux.html"><span class="material-symbols-outlined">arrow_back</span> tmux &amp; Screen</a>
               <a href="./faq.html">Next: FAQ <span class="material-symbols-outlined">arrow_forward</span></a>
             </div>
           </footer>
